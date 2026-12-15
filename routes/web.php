@@ -5,6 +5,7 @@ use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Inventory\InventoryRecordController;
 use App\Http\Controllers\Inventory\StockController;
+use App\Http\Controllers\Inventory\CategoryController;
 use App\Http\Controllers\Inventory\SupplierController;
 use App\Http\Controllers\Requests\EncodingController;
 use App\Http\Controllers\Notifications\NotificationController;
@@ -61,6 +62,10 @@ Route::middleware('auth')->group(function () {
         Route::put('inventory-records/{inventoryItem}', [InventoryRecordController::class, 'update'])->name('inventory-records.update');
         Route::post('inventory-records/{inventoryItem}/archive', [InventoryRecordController::class, 'archive'])->name('inventory-records.archive');
         Route::post('inventory-records/{inventoryItem}/restore', [InventoryRecordController::class, 'restore'])->name('inventory-records.restore');
+
+        Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
+        Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
 
         Route::get('suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
         Route::post('suppliers', [SupplierController::class, 'store'])->name('suppliers.store');

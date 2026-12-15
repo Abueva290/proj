@@ -234,6 +234,26 @@ class RevisionTest extends TestCase
         }
     }
 
+    public function test_controller_adds_and_renames_categories()
+    {
+        $this->as('controller')->get('/inventory-records')->assertInertia(fn ($p) => $p->where('categories', fn ($c) => collect($c)->pluck('name')->intersect(['Meat', 'Seafood', 'Beverages'])->count() === 3));
+
+        $this->as('controller')->post('/categories', ['name' => ''])->assertSessionHasErrors('name');
+        $this->as('controller')->post('/categories', ['name' => 'meat'])->assertSessionHasErrors('name');
+        $this->as('controller')->post('/categories', ['name' => 'Desserts'])->assertSessionHasNoErrors();
+
+        $pork = $this->item('Pork');
+        $this->as('controller')->put("/categories/{$pork->category_id}", ['name' => 'Seafood'])->assertSessionHasErrors('name');
+        $this->as('controller')->put("/categories/{$pork->category_id}", ['name' => 'MEAT'])->assertSessionHasNoErrors();
+        $this->assertSame('MEAT', $pork->fresh()->category->name);
+
+        foreach (['staff', 'supervisor'] as $role) {
+            $this->as($role)->get('/categories')->assertForbidden();
+            $this->as($role)->post('/categories', ['name' => 'Nope'])->assertForbidden();
+            $this->as($role)->put("/categories/{$pork->category_id}", ['name' => 'Nope'])->assertForbidden();
+        }
+    }
+
     public function test_controller_manages_suppliers()
     {
         $this->as('controller')->post('/suppliers', ['name' => ''])->assertSessionHasErrors('name');

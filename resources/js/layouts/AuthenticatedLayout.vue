@@ -15,7 +15,7 @@ import {
     Menu,
     PackageSearch,
     PencilLine,
-    Truck,
+    Tags, Truck,
     X,
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -45,6 +45,7 @@ const nav: NavEntry[] = [
     { label: 'Encoding', href: '/encoding', icon: PencilLine, color: 'text-yellow-300', roles: ['staff'] },
     { label: 'Approval', href: '/approval', icon: CheckCircle2, color: 'text-emerald-400', roles: ['controller'] },
     { label: 'Inventory Records', href: '/inventory-records', icon: PackageSearch, color: 'text-amber-200', roles: ['controller'] },
+    { label: 'Categories', href: '/categories', icon: Tags, color: 'text-amber-300', roles: ['controller'] },
     { label: 'Suppliers', href: '/suppliers', icon: Truck, color: 'text-lime-300', roles: ['controller'] },
     { label: 'Reports', href: '/reports', icon: FileBarChart, color: 'text-violet-300', roles: ['supervisor', 'controller'] },
     { label: 'Stock In', href: '/stock-in', icon: ArrowDownToLine, color: 'text-sky-300', roles: ['staff'] },

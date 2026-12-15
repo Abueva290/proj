@@ -57,6 +57,7 @@ mysqldump -uroot --skip-extended-insert --add-drop-table lemongrass_ims > databa
 - **Reports** (Supervisor and Controller): Stock on Hand, Stock Movement and Requests, with filters, clickable KPIs, Print and PDF export. Supervisors only see their own requests in the Requests report.
 - **Dashboard charts** (Supervisor and Controller): Stock In vs Stock Out for the last 7 or 30 days, and Stock Value by Category. Entries without a price are not counted.
 - **Branches**: every item belongs to Agdao, Matina or Quirino, so each branch has its own stock. Choose a branch first in requests, Stock In and Stock Out; Inventory Records and Reports can be filtered by branch. A request covers one branch.
+- **Categories** (Controller): add and rename the groups used by inventory items.
 - **Suppliers** (Controller): add, edit and archive suppliers. Staff choose one in Stock In, and the Stock Movement report can be filtered by supplier.
 - **Archive**: items are archived, never deleted (Controller, **Inventory Records**). Archived items leave stock entries, new requests and stock totals, keep their history, and can be restored. An item in a pending request cannot be archived.
 - Every save, submit, approve, reject and logout asks for confirmation.

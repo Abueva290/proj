@@ -24,6 +24,7 @@ class PageComponentsTest extends TestCase
                 '/dashboard' => 'Dashboard/Controller',
                 '/approval' => 'Approval/Index',
                 '/inventory-records' => 'InventoryRecords/Index',
+                '/categories' => 'Categories/Index',
                 '/suppliers' => 'Suppliers/Index',
                 '/reports' => 'Reports/Index',
             ],

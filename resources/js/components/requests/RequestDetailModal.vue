@@ -14,6 +14,7 @@ defineEmits<{ close: [] }>();
         <div v-if="request" class="space-y-4 text-sm">
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-slate-700">
                 <StatusBadge :status="request.status" />
+                <span>Branch: <b class="text-slate-900">{{ request.branch }}</b></span>
                 <span>Date: <b class="text-slate-900">{{ request.date }}</b></span>
                 <span v-if="request.requester">Requested by: <b class="text-slate-900">{{ request.requester }}</b></span>
             </div>

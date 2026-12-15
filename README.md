@@ -56,6 +56,7 @@ mysqldump -uroot --skip-extended-insert --add-drop-table lemongrass_ims > databa
 - **Adjusting an approval**: the Controller can change the quantity of each item before approving (0 leaves an item out). The requested and approved quantities are both kept, and the change is written in the timeline, notification and email.
 - **Reports** (Supervisor and Controller): Stock on Hand, Stock Movement and Requests, with filters, clickable KPIs, Print and PDF export. Supervisors only see their own requests in the Requests report.
 - **Dashboard charts** (Supervisor and Controller): Stock In vs Stock Out for the last 7 or 30 days, and Stock Value by Category. Entries without a price are not counted.
+- **Branches**: every item belongs to Agdao, Matina or Quirino, so each branch has its own stock. Choose a branch first in requests, Stock In and Stock Out; Inventory Records and Reports can be filtered by branch. A request covers one branch.
 - **Suppliers** (Controller): add, edit and archive suppliers. Staff choose one in Stock In, and the Stock Movement report can be filtered by supplier.
 - **Archive**: items are archived, never deleted (Controller, **Inventory Records**). Archived items leave stock entries, new requests and stock totals, keep their history, and can be restored. An item in a pending request cannot be archived.
 - Every save, submit, approve, reject and logout asks for confirmation.
@@ -101,7 +102,7 @@ MAIL_PASSWORD=your_16_letter_app_password
 MAIL_FROM_ADDRESS=your_gmail_address@gmail.com
 MAIL_FROM_NAME="Lemongrass Buffet"
 APP_URL=http://127.0.0.1:8000
-BRANCH_NAME="Lemongrass Buffet - Main Branch"
+BUSINESS_NAME="Lemongrass Buffet"
 ```
 
 `MAIL_ENCRYPTION` is not used by Laravel 12. Port 587 already starts TLS. Never commit `.env` or share the App Password.

@@ -18,7 +18,7 @@ defineProps<{ entries: StockMovement[] }>();
             </thead>
             <tbody>
                 <tr v-for="a in entries" :key="a.id">
-                    <td><p class="font-semibold text-slate-900">{{ a.item }}</p><p class="text-xs text-slate-600">{{ daysAgo(a.created_at) }}</p></td>
+                    <td><p class="font-semibold text-slate-900">{{ a.item }}</p><p class="text-xs text-slate-600">{{ a.branch ?? 'No branch' }} · {{ daysAgo(a.created_at) }}</p></td>
                     <td><MovementType :type="a.type" /></td>
                     <td class="num font-semibold text-slate-900">{{ a.type === 'stock_out' ? '−' : '+' }}{{ a.quantity }} {{ a.unit }}</td>
                 </tr>

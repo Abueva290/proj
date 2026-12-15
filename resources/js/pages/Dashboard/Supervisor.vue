@@ -40,7 +40,7 @@ const selected = ref<InventoryRequestRow | null>(null);
     <Head title="Dashboard" />
 
     <AuthenticatedLayout>
-        <PageHeader title="Dashboard" :subtitle="`Welcome back, ${firstName(user?.name ?? '')}. Here is how your branch's stock looks right now.`">
+        <PageHeader title="Dashboard" :subtitle="`Welcome back, ${firstName(user?.name ?? '')}. Here is how stock looks right now in every branch.`">
             <Link href="/inventory-requests" class="btn btn-primary"><Plus class="h-4 w-4" aria-hidden="true" /> New Request</Link>
         </PageHeader>
 

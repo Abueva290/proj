@@ -43,13 +43,14 @@ class StockService
 
     public function recent(string $type, int $limit = 10): array
     {
-        return StockTransaction::with(['item', 'user', 'supplier'])
+        return StockTransaction::with(['item.branch', 'user', 'supplier'])
             ->where('type', $type)
             ->latest()->latest('id')->limit($limit)->get()
             ->map(fn ($t) => [
                 'id' => $t->id,
                 'item' => $t->item->name,
                 'unit' => $t->item->unit,
+                'branch' => $t->item->branch?->name,
                 'location' => $t->item->location,
                 'quantity' => $t->quantity,
                 'unit_price' => $t->unit_price,

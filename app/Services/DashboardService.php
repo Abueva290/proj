@@ -26,12 +26,12 @@ class DashboardService
                 'approved' => (int) ($counts[InventoryRequest::APPROVED] ?? 0),
                 'rejected' => (int) ($counts[InventoryRequest::REJECTED] ?? 0),
             ],
-            'recent' => (clone $mine)->with(['items.item', 'requester'])->latest()->latest('id')->limit(6)->get()
+            'recent' => (clone $mine)->with(['items.item.branch', 'requester'])->latest()->latest('id')->limit(6)->get()
                 ->map(fn ($r) => $r->toPayload()),
-            'activity' => StockTransaction::with('item')->where('user_id', $user->id)
+            'activity' => StockTransaction::with('item.branch')->where('user_id', $user->id)
                 ->latest()->latest('id')->limit(5)->get()
                 ->map(fn ($t) => $this->movement($t)),
-            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'name', 'unit', 'qty_on_hand']),
+            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'branch_id', 'name', 'unit', 'qty_on_hand']),
             'nextCode' => InventoryRequest::nextCode(),
         ];
     }
@@ -49,18 +49,18 @@ class DashboardService
                 'rejected' => InventoryRequest::where('status', InventoryRequest::REJECTED)->where('reviewed_at', '>=', now()->subDays(30))->count(),
                 'low_stock' => InventoryItem::active()->needsRestock()->count(),
             ],
-            'queue' => (clone $pending)->with(['items.item', 'requester'])->orderBy('created_at')->orderBy('id')->limit(50)->get()
+            'queue' => (clone $pending)->with(['items.item.branch', 'requester'])->orderBy('created_at')->orderBy('id')->limit(50)->get()
                 ->map(fn ($r) => $r->toPayload()),
-            'lowStock' => InventoryItem::active()->needsRestock()
+            'lowStock' => InventoryItem::active()->with('branch')->needsRestock()
                 ->orderByRaw('qty_on_hand / CASE WHEN reorder_level < 1 THEN 1 ELSE reorder_level END')
                 ->limit(5)->get()
-                ->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'location' => $i->location, 'qty_on_hand' => $i->qty_on_hand, 'unit' => $i->unit, 'status' => $i->status]),
+                ->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'branch' => $i->branch?->name, 'location' => $i->location, 'qty_on_hand' => $i->qty_on_hand, 'unit' => $i->unit, 'status' => $i->status]),
         ];
     }
 
     public function supervisor(User $user): array
     {
-        $items = InventoryItem::active()->with('category')->orderBy('name')->limit(200)->get();
+        $items = InventoryItem::active()->with(['category', 'branch'])->orderBy('name')->limit(200)->get();
         $mine = InventoryRequest::where('requested_by', $user->id);
 
         return [
@@ -76,6 +76,7 @@ class DashboardService
                 'id' => $i->id,
                 'name' => $i->name,
                 'category' => $i->category?->name,
+                'branch' => $i->branch?->name,
                 'location' => $i->location,
                 'qty_on_hand' => $i->qty_on_hand,
                 'unit' => $i->unit,
@@ -83,9 +84,9 @@ class DashboardService
                 'status' => $i->status,
             ])->values(),
             'categories' => Category::orderBy('name')->pluck('name'),
-            'movements' => StockTransaction::with(['item', 'user'])->latest()->latest('id')->limit(8)->get()
+            'movements' => StockTransaction::with(['item.branch', 'user'])->latest()->latest('id')->limit(8)->get()
                 ->map(fn ($t) => $this->movement($t) + ['user' => $t->user->name]),
-            'myRequests' => (clone $mine)->with(['items.item', 'requester'])->latest()->latest('id')->limit(5)->get()
+            'myRequests' => (clone $mine)->with(['items.item.branch', 'requester'])->latest()->latest('id')->limit(5)->get()
                 ->map(fn ($r) => $r->toPayload()),
         ];
     }
@@ -96,6 +97,7 @@ class DashboardService
             'id' => $t->id,
             'type' => $t->type,
             'item' => $t->item->name,
+            'branch' => $t->item->branch?->name,
             'unit' => $t->item->unit,
             'quantity' => $t->quantity,
             'notes' => $t->notes,

@@ -25,6 +25,7 @@ export interface SharedData {
     auth: { user: User | null };
     flash: { success: string | null };
     notifications: { unread: number; recent: NotificationItem[]; pending_approvals: number | null } | null;
+    branches: { id: number; name: string }[];
     errors: Record<string, string>;
     [key: string]: unknown;
 }
@@ -44,6 +45,7 @@ export interface RequestLine {
 export interface InventoryRequestRow {
     id: number;
     request_code: string;
+    branch: string;
     date: string;
     status: RequestStatus;
     items_count: number;
@@ -58,6 +60,7 @@ export interface InventoryRequestRow {
 
 export interface ItemOption {
     id: number;
+    branch_id: number | null;
     name: string;
     unit: string;
     qty_on_hand?: number;
@@ -82,6 +85,7 @@ export interface Paginated<T> {
 export interface StockTransactionRow {
     id: number;
     item: string;
+    branch: string | null;
     unit: string;
     location: string | null;
     quantity: number;
@@ -95,6 +99,8 @@ export interface StockTransactionRow {
 
 export interface RecordItem {
     id: number;
+    branch_id: number | null;
+    branch: string | null;
     name: string;
     category_id: number;
     unit_price: number;
@@ -112,6 +118,7 @@ export interface StockMovement {
     id: number;
     type: 'stock_in' | 'stock_out' | 'request_approval';
     item: string;
+    branch: string | null;
     unit: string;
     quantity: number;
     notes: string | null;
@@ -122,6 +129,7 @@ export interface StockMovement {
 export interface OverviewItem {
     id: number;
     name: string;
+    branch: string | null;
     category: string | null;
     location: string | null;
     qty_on_hand: number;

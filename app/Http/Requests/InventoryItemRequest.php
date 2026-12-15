@@ -15,8 +15,9 @@ class InventoryItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('inventory_items', 'name')->ignore($this->route('inventoryItem'))],
+            'name' => ['required', 'string', 'max:255', Rule::unique('inventory_items', 'name')->where('branch_id', $this->input('branch_id'))->ignore($this->route('inventoryItem'))],
             'category_id' => ['required', 'exists:categories,id'],
+            'branch_id' => ['required', 'integer', 'exists:branches,id'],
             'location' => ['required', 'string', 'max:100'],
             'qty_on_hand' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'unit' => ['required', 'string', 'max:20'],
@@ -27,6 +28,6 @@ class InventoryItemRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['name.unique' => 'An item with this name already exists. If you cannot see it, check the Archived tab and restore it.'];
+        return ['branch_id.required' => 'Select a branch.', 'name.unique' => 'This branch already has an item with this name. If you cannot see it, check the Archived tab and restore it.'];
     }
 }

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import BranchSelect from '@/components/forms/BranchSelect.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
+import BranchLocation from '@/components/ui-kit/BranchLocation.vue';
 import EmptyState from '@/components/ui-kit/EmptyState.vue';
 import MovementType from '@/components/ui-kit/MovementType.vue';
 import StatCard from '@/components/ui-kit/StatCard.vue';
@@ -15,18 +17,18 @@ import { computed, reactive, ref } from 'vue';
 
 type ReportType = 'stock' | 'movement' | 'requests';
 
-interface StockRow { id: number; name: string; category: string | null; location: string | null; unit: string; qty_on_hand: number; reorder_level: number; unit_price: number; value: number; status: string }
-interface MovementRow { id: number; at: string; item: string; location: string | null; type: StockMovement['type']; quantity: number; unit: string; unit_price: number | null; amount: number | null; by: string; supplier: string | null; notes: string | null }
-interface RequestRow { id: number; request_code: string; at: string; requester: string | null; items_count: number; qty_requested: number; qty_approved: number | null; status: RequestStatus; reviewer: string | null }
+interface StockRow { id: number; name: string; category: string | null; branch: string | null; location: string | null; unit: string; qty_on_hand: number; reorder_level: number; unit_price: number; value: number; status: string }
+interface MovementRow { id: number; at: string; item: string; branch: string | null; location: string | null; type: StockMovement['type']; quantity: number; unit: string; unit_price: number | null; amount: number | null; by: string; supplier: string | null; notes: string | null }
+interface RequestRow { id: number; request_code: string; branch: string; at: string; requester: string | null; items_count: number; qty_requested: number; qty_approved: number | null; status: RequestStatus; reviewer: string | null }
 
 const props = defineProps<{
     rows: (StockRow | MovementRow | RequestRow)[];
     kpis: { key: string | null; label: string; value: number; money?: boolean; count?: number }[];
-    filters: { type: ReportType; from: string; to: string; category: string | number; location: string; level: string; supplier: string | number; movement: string; status: string };
+    filters: { type: ReportType; from: string; to: string; branch: string | number; category: string | number; location: string; level: string; supplier: string | number; movement: string; status: string };
     categories: { id: number; name: string }[];
     locations: string[];
     suppliers: { id: number; name: string }[];
-    branch: string;
+    business: string;
     generatedAt: string;
 }>();
 
@@ -43,10 +45,10 @@ const tabs: { key: ReportType; label: string; title: string }[] = [
 ];
 const current = computed(() => tabs.find((t) => t.key === type.value) ?? tabs[0]);
 
-const filter = reactive({ ...props.filters, category: String(props.filters.category ?? ''), supplier: String(props.filters.supplier ?? '') });
+const filter = reactive({ ...props.filters, branch: (props.filters.branch ? Number(props.filters.branch) : '') as number | '', category: String(props.filters.category ?? ''), supplier: String(props.filters.supplier ?? '') });
 
 function clean(f: Record<string, unknown>): Record<string, string> {
-    const used: Record<ReportType, string[]> = { stock: ['category', 'location', 'level'], movement: ['from', 'to', 'movement', 'supplier'], requests: ['from', 'to', 'status'] };
+    const used: Record<ReportType, string[]> = { stock: ['branch', 'category', 'location', 'level'], movement: ['from', 'to', 'branch', 'movement', 'supplier'], requests: ['from', 'to', 'branch', 'status'] };
     return Object.fromEntries(['type', ...used[type.value]].filter((k) => f[k]).map((k) => [k, String(f[k])]));
 }
 
@@ -93,6 +95,12 @@ const day = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-PH',
 const period = computed(() => (type.value === 'stock' ? `As of ${shortDateTime(props.generatedAt)}` : `${day(props.filters.from)} to ${day(props.filters.to)}`));
 const print = () => window.print();
 
+// Printed and exported copies say which branch they cover.
+const heading = computed(() => {
+    const name = page.props.branches.find((b) => String(b.id) === String(props.filters.branch))?.name;
+    return `${props.business} - ${name ? `${name} Branch` : 'All Branches'}`;
+});
+
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // The filters already applied, in words, so a printed copy says what it covers.
@@ -120,22 +128,22 @@ function pdfTable(): { columns: PdfColumn[]; rows: string[][]; total?: ReportPdf
     const right = (header: string, min?: number): PdfColumn => ({ header, align: 'right', min });
     if (type.value === 'stock') {
         return {
-            columns: [{ header: 'Item' }, { header: 'Category' }, { header: 'Location' }, { header: 'Status', status: true }, right('On hand'), right('Reorder at'), right('Unit price'), right('Stock value')],
-            rows: stockRows.value.map((r) => [r.name, r.category ?? '—', r.location ?? 'Not set', r.status, `${num(r.qty_on_hand)} ${r.unit}`, `${num(r.reorder_level)} ${r.unit}`, peso(r.unit_price), peso(r.value)]),
+            columns: [{ header: 'Item' }, { header: 'Category' }, { header: 'Branch' }, { header: 'Location' }, { header: 'Status', status: true }, right('On hand'), right('Reorder at'), right('Unit price'), right('Stock value')],
+            rows: stockRows.value.map((r) => [r.name, r.category ?? '—', r.branch ?? 'No branch', r.location ?? 'Not set', r.status, `${num(r.qty_on_hand)} ${r.unit}`, `${num(r.reorder_level)} ${r.unit}`, peso(r.unit_price), peso(r.value)]),
             total: { label: 'Total stock value', value: sum(stockRows.value.map((r) => r.value)) },
         };
     }
     if (type.value === 'movement') {
         return {
-            columns: [{ header: 'Date', min: 33 }, { header: 'Item', min: 33 }, { header: 'Location', min: 39 }, { header: 'Type', min: 31 }, { header: 'Recorded by', min: 25 }, { header: 'Supplier / notes' }, right('Quantity', 21), right('Unit price', 22), right('Amount', 25)],
-            rows: movementRows.value.map((r) => [shortDateTime(r.at), r.item, r.location ?? 'Not set', movementLabel(r.type), r.by, [r.supplier, r.notes].filter(Boolean).join(' · ') || '—', `${r.type === 'stock_out' ? '−' : '+'}${num(r.quantity)} ${r.unit}`, peso(r.unit_price), peso(r.amount)]),
+            columns: [{ header: 'Date', min: 33 }, { header: 'Item', min: 33 }, { header: 'Branch / location', min: 39 }, { header: 'Type', min: 31 }, { header: 'Recorded by', min: 25 }, { header: 'Supplier / notes' }, right('Quantity', 21), right('Unit price', 22), right('Amount', 25)],
+            rows: movementRows.value.map((r) => [shortDateTime(r.at), r.item, [r.branch, r.location].filter(Boolean).join('\n') || 'Not set', movementLabel(r.type), r.by, [r.supplier, r.notes].filter(Boolean).join(' · ') || '—', `${r.type === 'stock_out' ? '−' : '+'}${num(r.quantity)} ${r.unit}`, peso(r.unit_price), peso(r.amount)]),
             // Adding stock in and stock out together means nothing, so a total only appears for one type.
             total: props.filters.movement ? { label: `Total ${movementLabel(props.filters.movement as StockMovement['type'])}`, value: sum(movementRows.value.map((r) => r.amount)) } : undefined,
         };
     }
     return {
-        columns: [{ header: 'Request' }, { header: 'Date' }, { header: 'Requested by' }, { header: 'Status', status: true }, { header: 'Reviewed by' }, right('Items'), right('Qty requested'), right('Qty approved')],
-        rows: requestRows.value.map((r) => [r.request_code, shortDateTime(r.at), r.requester ?? '—', capital(r.status), r.reviewer ?? '—', String(r.items_count), num(r.qty_requested), r.qty_approved === null ? '—' : num(r.qty_approved)]),
+        columns: [{ header: 'Request' }, { header: 'Branch' }, { header: 'Date' }, { header: 'Requested by' }, { header: 'Status', status: true }, { header: 'Reviewed by' }, right('Items'), right('Qty requested'), right('Qty approved')],
+        rows: requestRows.value.map((r) => [r.request_code, r.branch, shortDateTime(r.at), r.requester ?? '—', capital(r.status), r.reviewer ?? '—', String(r.items_count), num(r.qty_requested), r.qty_approved === null ? '—' : num(r.qty_approved)]),
     };
 }
 
@@ -152,7 +160,7 @@ async function exportPdf() {
         const today = new Date(props.generatedAt).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
         await downloadReportPdf({
             title: current.value.title,
-            branch: props.branch,
+            branch: heading.value,
             details: [period.value, ...filterNotes.value],
             preparedBy: `${user?.name} (${user?.role_label})`,
             generatedAt: new Date(props.generatedAt).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }),
@@ -188,7 +196,7 @@ const errors = computed(() => page.props.errors);
             <img src="/images/lemongrass-logo.jpg" alt="" class="h-16 w-16 rounded-full" />
             <div>
                 <p class="text-xl font-bold">{{ current.title }}</p>
-                <p class="text-sm">{{ branch }}</p>
+                <p class="text-sm">{{ heading }}</p>
                 <p class="text-sm">{{ period }} · Prepared by {{ page.props.auth.user?.name }} ({{ page.props.auth.user?.role_label }})</p>
             </div>
         </header>
@@ -213,6 +221,10 @@ const errors = computed(() => page.props.errors);
         <TableCard :title="current.title" :subtitle="period">
             <template #toolbar>
                 <form class="flex flex-wrap items-end gap-3 print:hidden" @submit.prevent="apply">
+                    <div>
+                        <label for="r-branch" class="mb-1 block text-sm font-semibold text-slate-800">Branch</label>
+                        <BranchSelect id="r-branch" v-model="filter.branch" all="All branches" class="field-sm w-40" />
+                    </div>
                     <template v-if="type === 'stock'">
                         <div>
                             <label for="r-category" class="mb-1 block text-sm font-semibold text-slate-800">Category</label>
@@ -256,7 +268,7 @@ const errors = computed(() => page.props.errors);
                         </div>
                         <div v-if="type === 'movement'">
                             <label for="r-movement" class="mb-1 block text-sm font-semibold text-slate-800">Type</label>
-                            <select id="r-movement" v-model="filter.movement" class="field-sm w-48">
+                            <select id="r-movement" v-model="filter.movement" class="field-sm w-44">
                                 <option value="">All types</option>
                                 <option value="stock_in">Stock In</option>
                                 <option value="stock_out">Stock Out</option>
@@ -284,7 +296,7 @@ const errors = computed(() => page.props.errors);
                 <caption class="sr-only">{{ current.title }}</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Item</th><th scope="col">Category</th><th scope="col">Location</th>
+                        <th scope="col">Item</th><th scope="col">Category</th><th scope="col">Branch / location</th>
                         <th scope="col" class="num">On hand</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Stock value</th><th scope="col">Status</th>
                     </tr>
                 </thead>
@@ -292,7 +304,7 @@ const errors = computed(() => page.props.errors);
                     <tr v-for="r in stockRows" :key="r.id">
                         <td class="font-semibold text-slate-900">{{ r.name }}</td>
                         <td class="text-slate-700">{{ r.category }}</td>
-                        <td class="text-slate-700">{{ r.location ?? 'Not set' }}</td>
+                        <td><BranchLocation :branch="r.branch" :location="r.location" /></td>
                         <td class="num text-slate-900">{{ num(r.qty_on_hand) }} {{ r.unit }}</td>
                         <td class="num text-slate-700">{{ peso(r.unit_price) }}</td>
                         <td class="num font-semibold text-slate-900">{{ peso(r.value) }}</td>
@@ -312,7 +324,7 @@ const errors = computed(() => page.props.errors);
                 <tbody>
                     <tr v-for="r in movementRows" :key="r.id">
                         <td class="whitespace-nowrap text-slate-700">{{ shortDateTime(r.at) }}</td>
-                        <td><p class="font-semibold text-slate-900">{{ r.item }}</p><p class="text-xs text-slate-600">{{ r.location ?? 'No location set' }}</p></td>
+                        <td><p class="font-semibold text-slate-900">{{ r.item }}</p><p class="text-xs text-slate-600">{{ [r.branch, r.location].filter(Boolean).join(' · ') || 'Not set' }}</p></td>
                         <td><MovementType :type="r.type" /></td>
                         <td class="text-slate-700">{{ r.supplier ?? '—' }}</td>
                         <td class="num text-slate-900">{{ r.type === 'stock_out' ? '−' : '+' }}{{ num(r.quantity) }} {{ r.unit }}</td>
@@ -333,7 +345,7 @@ const errors = computed(() => page.props.errors);
                 </thead>
                 <tbody>
                     <tr v-for="r in requestRows" :key="r.id">
-                        <td class="whitespace-nowrap"><Link :href="`/requests/${r.id}`" class="font-semibold text-slate-900 underline-offset-2 hover:underline">{{ r.request_code }}</Link></td>
+                        <td class="whitespace-nowrap"><Link :href="`/requests/${r.id}`" class="font-semibold text-slate-900 underline-offset-2 hover:underline">{{ r.request_code }}</Link><p class="text-xs text-slate-600">{{ r.branch }}</p></td>
                         <td class="whitespace-nowrap text-slate-700">{{ shortDateTime(r.at) }}</td>
                         <td class="text-slate-700">{{ r.requester }}</td>
                         <td class="num text-slate-700">{{ r.items_count }}</td>

@@ -50,6 +50,19 @@ class InventoryRequest extends Model
         return $this->hasMany(InventoryRequestItem::class);
     }
 
+    /** The branch the requested items belong to. Requests made before branches existed may cover more than one. */
+    public function branchName(): string
+    {
+        $this->loadMissing('items.item.branch');
+
+        return $this->items->map(fn ($l) => $l->item?->branch?->name)->filter()->unique()->implode(', ') ?: 'No branch';
+    }
+
+    public function scopeForBranch($query, $branchId)
+    {
+        return $query->whereHas('items.item', fn ($q) => $q->where('branch_id', $branchId));
+    }
+
     public function scopePending($query)
     {
         return $query->where('status', self::PENDING);
@@ -74,6 +87,7 @@ class InventoryRequest extends Model
         return [
             'id' => $this->id,
             'request_code' => $this->request_code,
+            'branch' => $this->branchName(),
             'date' => $this->created_at?->toDateString(),
             'status' => $this->status,
             'items_count' => $this->total_items_count,

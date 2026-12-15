@@ -23,7 +23,7 @@ defineProps<{ title: string; entries: StockTransactionRow[]; direction: 'in' | '
                 <tr v-for="t in entries" :key="t.id">
                     <td>
                         <p class="font-semibold text-slate-900">{{ t.item }}</p>
-                        <p class="text-xs text-slate-600">{{ shortDateTime(t.created_at) }} · {{ t.user }}</p>
+                        <p class="text-xs text-slate-600">{{ t.branch ?? 'No branch' }} · {{ shortDateTime(t.created_at) }} · {{ t.user }}</p>
                         <p v-if="t.supplier" class="text-xs text-slate-600">From {{ t.supplier }}</p>
                         <p v-if="t.notes" class="text-xs text-slate-600">{{ t.notes }}</p>
                     </td>

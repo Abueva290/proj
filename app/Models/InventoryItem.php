@@ -10,7 +10,7 @@ class InventoryItem extends Model
     public const LOW_STOCK = 'Low Stock';
     public const OUT_OF_STOCK = 'Out of Stock';
 
-    protected $fillable = ['name', 'category_id', 'location', 'qty_on_hand', 'unit', 'unit_price', 'reorder_level'];
+    protected $fillable = ['name', 'category_id', 'branch_id', 'location', 'qty_on_hand', 'unit', 'unit_price', 'reorder_level'];
 
     protected $appends = ['status'];
 
@@ -27,6 +27,11 @@ class InventoryItem extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     public function transactions()

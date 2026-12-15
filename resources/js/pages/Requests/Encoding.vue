@@ -51,7 +51,7 @@ const selected = ref<InventoryRequestRow | null>(null);
                         <tr v-for="r in recent.data" :key="r.id">
                             <td>
                                 <Link :href="`/requests/${r.id}`" class="font-semibold text-slate-900 underline-offset-2 hover:underline">{{ r.request_code }}</Link>
-                                <p class="text-xs text-slate-600">{{ r.date }}</p>
+                                <p class="text-xs text-slate-600">{{ r.branch }} · {{ r.date }}</p>
                             </td>
                             <td class="num text-slate-800">{{ r.items_count }}</td>
                             <td><StatusBadge :status="r.status" /></td>

@@ -19,13 +19,14 @@ class InventoryRecordController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'integer'],
+            'branch' => ['nullable', 'integer'],
             'location' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'in:in,low,out,restock'],
             'view' => ['nullable', 'in:archived'],
         ]);
         $archived = ($filters['view'] ?? null) === 'archived';
 
-        $items = InventoryItem::with('category')
+        $items = InventoryItem::with(['category', 'branch'])
             ->when($archived, fn ($q) => $q->archived(), fn ($q) => $q->active())
             ->when($filters['search'] ?? null, function ($q, $term) {
                 $q->where(function ($q) use ($term) {
@@ -36,6 +37,7 @@ class InventoryRecordController extends Controller
                 });
             })
             ->when($filters['category'] ?? null, fn ($q, $v) => $q->where('category_id', $v))
+            ->when($filters['branch'] ?? null, fn ($q, $v) => $q->where('branch_id', $v))
             ->when($filters['location'] ?? null, fn ($q, $v) => $q->where('location', $v))
             ->when($filters['status'] ?? null, fn ($q, $v) => match ($v) {
                 'in' => $q->where('qty_on_hand', '>', 0)->whereColumn('qty_on_hand', '>', 'reorder_level'),
@@ -50,6 +52,8 @@ class InventoryRecordController extends Controller
                 'name' => $i->name,
                 'category_id' => $i->category_id,
                 'category' => $i->category?->name,
+                'branch_id' => $i->branch_id,
+                'branch' => $i->branch?->name,
                 'location' => $i->location,
                 'unit_price' => $i->unit_price,
                 'qty_on_hand' => $i->qty_on_hand,
@@ -62,7 +66,7 @@ class InventoryRecordController extends Controller
 
         return Inertia::render('InventoryRecords/Index', [
             'items' => $items,
-            'filters' => ['search' => $filters['search'] ?? '', 'category' => $filters['category'] ?? '', 'location' => $filters['location'] ?? '', 'status' => $filters['status'] ?? '', 'view' => $archived ? 'archived' : ''],
+            'filters' => ['search' => $filters['search'] ?? '', 'category' => $filters['category'] ?? '', 'branch' => $filters['branch'] ?? '', 'location' => $filters['location'] ?? '', 'status' => $filters['status'] ?? '', 'view' => $archived ? 'archived' : ''],
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'locations' => InventoryItem::locations(),
             'stats' => [
@@ -84,6 +88,13 @@ class InventoryRecordController extends Controller
     public function update(InventoryItemRequest $request, InventoryItem $inventoryItem)
     {
         abort_if($inventoryItem->archived_at !== null, 404);
+
+        if ((int) $request->validated('branch_id') !== $inventoryItem->branch_id && ($pending = $this->pendingRequests($inventoryItem))) {
+            throw ValidationException::withMessages([
+                'branch_id' => "{$inventoryItem->name} is in a pending request ({$pending}). Approve or reject it before changing the branch.",
+            ]);
+        }
+
         $inventoryItem->update($request->validated());
 
         return back()->with('success', "{$inventoryItem->name} updated.");
@@ -92,13 +103,9 @@ class InventoryRecordController extends Controller
     /** Hides the item from daily use. Nothing is deleted, so reports and past requests stay complete. */
     public function archive(InventoryItem $inventoryItem)
     {
-        $pending = InventoryRequest::pending()
-            ->whereHas('items', fn ($q) => $q->where('inventory_item_id', $inventoryItem->id))
-            ->orderBy('id')->pluck('request_code');
-
-        if ($pending->isNotEmpty()) {
+        if ($pending = $this->pendingRequests($inventoryItem)) {
             throw ValidationException::withMessages([
-                'archive' => "{$inventoryItem->name} is in a pending request ({$pending->implode(', ')}). Approve or reject it first.",
+                'archive' => "{$inventoryItem->name} is in a pending request ({$pending}). Approve or reject it first.",
             ]);
         }
 
@@ -114,5 +121,12 @@ class InventoryRecordController extends Controller
         $inventoryItem->forceFill(['archived_at' => null])->save();
 
         return back()->with('success', "{$inventoryItem->name} restored.");
+    }
+
+    private function pendingRequests(InventoryItem $item): string
+    {
+        return InventoryRequest::pending()
+            ->whereHas('items', fn ($q) => $q->where('inventory_item_id', $item->id))
+            ->orderBy('id')->pluck('request_code')->implode(', ');
     }
 }

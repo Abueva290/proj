@@ -38,7 +38,7 @@ class StockController extends Controller
     private function page(string $component, string $type): Response
     {
         return Inertia::render($component, [
-            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'name', 'unit', 'qty_on_hand', 'unit_price', 'location']),
+            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'branch_id', 'name', 'unit', 'qty_on_hand', 'unit_price', 'location']),
             'suppliers' => $type === StockTransaction::STOCK_IN ? Supplier::active()->orderBy('name')->get(['id', 'name']) : [],
             'transactions' => $this->stock->recent($type),
         ]);

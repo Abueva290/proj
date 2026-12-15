@@ -98,6 +98,7 @@ const waitLabel = (r: InventoryRequestRow) => (waiting(r) === 0 ? 'Today' : `${w
                         <input ref="allBox" type="checkbox" class="h-4 w-4 rounded border-slate-400 accent-emerald-700" aria-label="Select all visible requests" :checked="allSelected" @change="toggleAll(($event.target as HTMLInputElement).checked)" />
                     </th>
                     <th scope="col">Request</th>
+                    <th scope="col">Branch</th>
                     <th scope="col">Requested by</th>
                     <th scope="col" class="num">Items / Qty</th>
                     <th scope="col">Waiting</th>
@@ -113,6 +114,7 @@ const waitLabel = (r: InventoryRequestRow) => (waiting(r) === 0 ? 'Today' : `${w
                         <button class="whitespace-nowrap font-semibold text-slate-900 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-light" @click="open(r)">{{ r.request_code }}</button>
                         <p class="whitespace-nowrap text-xs text-slate-600">{{ r.date }}</p>
                     </td>
+                    <td class="font-medium text-slate-900">{{ r.branch }}</td>
                     <td class="text-slate-800">{{ r.requester }}</td>
                     <td class="num text-slate-800">{{ r.items_count }} / {{ r.total_qty }}</td>
                     <td><span :class="['text-xs font-semibold', waiting(r) >= 3 ? 'text-amber-800' : 'text-slate-600']">{{ waitLabel(r) }}</span></td>

@@ -27,7 +27,7 @@ class ApprovalController extends Controller
             'reviewed' => ['nullable', 'in:today,30d'],
         ]);
 
-        $requests = InventoryRequest::with(['items.item', 'requester'])
+        $requests = InventoryRequest::with(['items.item.branch', 'requester'])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(function ($w) use ($term) {
                 $w->whereLike('request_code', "%{$term}%")

@@ -35,7 +35,8 @@ class ReportService
 
     private function stock(array $filters): array
     {
-        $all = InventoryItem::active()->with('category')
+        $all = InventoryItem::active()->with(['category', 'branch'])
+            ->when($filters['branch'], fn ($q, $v) => $q->where('branch_id', $v))
             ->when($filters['category'], fn ($q, $v) => $q->where('category_id', $v))
             ->when($filters['location'], fn ($q, $v) => $q->where('location', $v))
             ->orderBy('name')->get()
@@ -43,6 +44,7 @@ class ReportService
                 'id' => $i->id,
                 'name' => $i->name,
                 'category' => $i->category?->name,
+                'branch' => $i->branch?->name,
                 'location' => $i->location,
                 'unit' => $i->unit,
                 'qty_on_hand' => $i->qty_on_hand,
@@ -67,14 +69,16 @@ class ReportService
 
     private function movement(array $filters): array
     {
-        $all = StockTransaction::with(['item', 'user', 'supplier'])
+        $all = StockTransaction::with(['item.branch', 'user', 'supplier'])
             ->whereBetween('created_at', [LocalDate::startOfDay($filters['from']), LocalDate::endOfDay($filters['to'])])
+            ->when($filters['branch'], fn ($q, $v) => $q->whereHas('item', fn ($i) => $i->where('branch_id', $v)))
             ->when($filters['supplier'], fn ($q, $v) => $q->where('supplier_id', $v))
             ->orderBy('created_at')->orderBy('id')->get()
             ->map(fn ($t) => [
                 'id' => $t->id,
                 'at' => $t->created_at->toIso8601String(),
                 'item' => $t->item->name,
+                'branch' => $t->item->branch?->name,
                 'location' => $t->item->location,
                 'type' => $t->type,
                 'quantity' => $t->quantity,
@@ -108,14 +112,16 @@ class ReportService
 
     private function requests(User $user, array $filters): array
     {
-        $all = InventoryRequest::with(['items', 'requester', 'reviewer'])
+        $all = InventoryRequest::with(['items.item.branch', 'requester', 'reviewer'])
             // Supervisors may only see their own requests, the same rule as the request pages.
+            ->when($filters['branch'], fn ($q, $v) => $q->forBranch($v))
             ->when(! $user->hasRole(User::ROLE_CONTROLLER), fn ($q) => $q->where('requested_by', $user->id))
             ->whereBetween('created_at', [LocalDate::startOfDay($filters['from']), LocalDate::endOfDay($filters['to'])])
             ->orderBy('created_at')->orderBy('id')->get()
             ->map(fn ($r) => [
                 'id' => $r->id,
                 'request_code' => $r->request_code,
+                'branch' => $r->branchName(),
                 'at' => $r->created_at->toIso8601String(),
                 'requester' => $r->requester?->name,
                 'items_count' => $r->total_items_count,

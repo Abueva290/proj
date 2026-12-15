@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\InventoryItem;
 use App\Models\InventoryRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,6 +23,19 @@ class SubmitInventoryRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:1000'],
             'resubmit_of' => ['nullable', 'integer', 'exists:inventory_requests,id'],
         ];
+    }
+
+    public function after(): array
+    {
+        return [function ($validator) {
+            if ($validator->errors()->isEmpty()) {
+                $branches = InventoryItem::whereKey(collect($this->input('items'))->pluck('inventory_item_id'))->distinct()->pluck('branch_id');
+
+                if ($branches->count() > 1) {
+                    $validator->errors()->add('items', 'All items in a request must be from the same branch.');
+                }
+            }
+        }];
     }
 
     public function messages(): array

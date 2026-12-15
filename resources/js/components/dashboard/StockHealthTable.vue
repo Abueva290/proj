@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import BranchLocation from '@/components/ui-kit/BranchLocation.vue';
 import EmptyState from '@/components/ui-kit/EmptyState.vue';
 import StatusBadge from '@/components/ui-kit/StatusBadge.vue';
 import StockMeter from '@/components/ui-kit/StockMeter.vue';
 import TableCard from '@/components/ui-kit/TableCard.vue';
-import type { OverviewItem } from '@/types';
+import type { OverviewItem, SharedData } from '@/types';
+import { usePage } from '@inertiajs/vue3';
 import { Search, SearchX } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
@@ -15,17 +17,19 @@ const props = defineProps<{
 
 const search = ref('');
 const category = ref('');
+const branch = ref('');
+const branches = computed(() => usePage<SharedData>().props.branches);
 const health = defineModel<string>('health', { default: '' });
 
 const filtered = computed(() => {
     const term = search.value.trim().toLowerCase();
     return props.items
-        .filter((i) => (!term || i.name.toLowerCase().includes(term)) && (!category.value || i.category === category.value) && (!health.value || i.status === health.value))
+        .filter((i) => (!term || i.name.toLowerCase().includes(term)) && (!category.value || i.category === category.value) && (!branch.value || i.branch === branch.value) && (!health.value || i.status === health.value))
         .sort((a, b) => a.qty_on_hand / Math.max(a.reorder_level, 1) - b.qty_on_hand / Math.max(b.reorder_level, 1));
 });
-const filtering = computed(() => !!(search.value || category.value || health.value));
+const filtering = computed(() => !!(search.value || category.value || branch.value || health.value));
 function clearFilters() {
-    search.value = category.value = health.value = '';
+    search.value = category.value = branch.value = health.value = '';
 }
 
 const total = computed(() => Math.max(props.counts.total_items, 1));
@@ -44,6 +48,13 @@ const segments = computed(() => [
                     <label for="stock-search" class="sr-only">Search items</label>
                     <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
                     <input id="stock-search" v-model="search" type="search" placeholder="Search items" class="field-sm w-full pl-9" />
+                </div>
+                <div>
+                    <label for="stock-branch-filter" class="sr-only">Branch</label>
+                    <select id="stock-branch-filter" v-model="branch" class="field-sm">
+                        <option value="">All branches</option>
+                        <option v-for="b in branches" :key="b.id">{{ b.name }}</option>
+                    </select>
                 </div>
                 <div>
                     <label for="stock-category" class="sr-only">Category</label>
@@ -80,7 +91,7 @@ const segments = computed(() => [
             <thead>
                 <tr>
                     <th scope="col">Item</th>
-                    <th scope="col">Location</th>
+                    <th scope="col">Branch / location</th>
                     <th scope="col" class="min-w-36">Level</th>
                     <th scope="col" class="num">On hand</th>
                     <th scope="col">Status</th>
@@ -92,7 +103,7 @@ const segments = computed(() => [
                         <p class="font-semibold text-slate-900">{{ i.name }}</p>
                         <p class="text-xs text-slate-600">{{ i.category }}</p>
                     </td>
-                    <td class="text-slate-700">{{ i.location ?? 'Not set' }}</td>
+                    <td><BranchLocation :branch="i.branch" :location="i.location" /></td>
                     <td><StockMeter :qty="i.qty_on_hand" :reorder="i.reorder_level" :status="i.status" :label="i.name" /></td>
                     <td class="num text-slate-800">
                         {{ i.qty_on_hand }} {{ i.unit }}

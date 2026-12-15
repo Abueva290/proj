@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import ConfirmDialog from '@/components/ui-kit/ConfirmDialog.vue';
 import SummaryList from '@/components/ui-kit/SummaryList.vue';
+import BranchLocation from '@/components/ui-kit/BranchLocation.vue';
 import EmptyState from '@/components/ui-kit/EmptyState.vue';
+import BranchSelect from '@/components/forms/BranchSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
 import Modal from '@/components/ui-kit/Modal.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
@@ -11,20 +13,20 @@ import StatusBadge from '@/components/ui-kit/StatusBadge.vue';
 import TableCard from '@/components/ui-kit/TableCard.vue';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 import { num, peso, shortDateTime } from '@/lib/format';
-import type { Paginated, RecordItem } from '@/types';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import type { Paginated, RecordItem, SharedData } from '@/types';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { AlertTriangle, Archive, ArchiveRestore, Boxes, PackageX, Plus, Search, SearchX } from 'lucide-vue-next';
 import { computed, reactive, ref } from 'vue';
 
 const props = defineProps<{
     items: Paginated<RecordItem>;
-    filters: { search: string; category: string | number; location: string; status: string; view: string };
+    filters: { search: string; category: string | number; branch: string | number; location: string; status: string; view: string };
     locations: string[];
     categories: { id: number; name: string }[];
     stats: { total: number; low: number; out: number; archived: number };
 }>();
 
-const filter = reactive({ search: props.filters.search, category: String(props.filters.category ?? ''), location: props.filters.location, status: props.filters.status, view: props.filters.view });
+const filter = reactive({ search: props.filters.search, category: String(props.filters.category ?? ''), branch: (props.filters.branch ? Number(props.filters.branch) : '') as number | '', location: props.filters.location, status: props.filters.status, view: props.filters.view });
 const isArchive = computed(() => props.filters.view === 'archived');
 
 function apply() {
@@ -37,12 +39,13 @@ const open = ref(false);
 const confirming = ref(false);
 const summary = computed(() => [
     { label: 'Item', value: form.name },
+    { label: 'Branch', value: usePage<SharedData>().props.branches.find((b) => b.id === form.branch_id)?.name ?? '' },
     { label: 'Location', value: form.location },
     { label: 'Qty on hand', value: `${num(Number(form.qty_on_hand))} ${form.unit}` },
     { label: 'Unit price', value: peso(Number(form.unit_price)) },
     { label: 'Reorder level', value: `${num(Number(form.reorder_level))} ${form.unit}` },
 ]);
-const form = useForm({ name: '', category_id: '' as number | '', location: '', unit_price: '' as number | '', qty_on_hand: '' as number | '', unit: '', reorder_level: '' as number | '' });
+const form = useForm({ name: '', category_id: '' as number | '', branch_id: '' as number | '', location: '', unit_price: '' as number | '', qty_on_hand: '' as number | '', unit: '', reorder_level: '' as number | '' });
 
 const target = ref<RecordItem | null>(null);
 const moving = useForm({});
@@ -70,6 +73,7 @@ function openEdit(item: RecordItem) {
     form.clearErrors();
     form.name = item.name;
     form.category_id = item.category_id;
+    form.branch_id = item.branch_id ?? '';
     form.qty_on_hand = item.qty_on_hand;
     form.location = item.location ?? '';
     form.unit_price = item.unit_price;
@@ -115,7 +119,7 @@ function save() {
             >{{ t.label }}</Link>
         </nav>
 
-        <TableCard class="mt-4" :title="isArchive ? 'Archived Items' : 'Items'" :subtitle="isArchive ? 'Hidden from stock entries and new requests. Their history stays in the reports.' : 'Search by name, or filter by category, location or stock status'">
+        <TableCard class="mt-4" :title="isArchive ? 'Archived Items' : 'Items'" :subtitle="isArchive ? 'Hidden from stock entries and new requests. Their history stays in the reports.' : 'Search by name, or filter by category, branch, location or stock status'">
             <template #toolbar>
                 <form class="flex flex-wrap gap-3" @submit.prevent="apply">
                     <div class="relative min-w-56 flex-1">
@@ -129,6 +133,10 @@ function save() {
                             <option value="">All categories</option>
                             <option v-for="c in categories" :key="c.id" :value="String(c.id)">{{ c.name }}</option>
                         </select>
+                    </div>
+                    <div>
+                        <label for="records-branch" class="sr-only">Branch</label>
+                        <BranchSelect id="records-branch" v-model="filter.branch" all="All branches" class="field-sm w-40" @change="apply" />
                     </div>
                     <div v-if="!isArchive">
                         <label for="records-location" class="sr-only">Location</label>
@@ -156,7 +164,7 @@ function save() {
                 <thead>
                     <tr>
                         <th scope="col">Item</th>
-                        <th scope="col">Location</th>
+                        <th scope="col">Branch / location</th>
                         <th scope="col" class="num">On hand</th>
                         <th scope="col" class="num">Reorder at</th>
                         <th scope="col" class="num">Unit price</th>
@@ -168,7 +176,7 @@ function save() {
                 <tbody>
                     <tr v-for="i in items.data" :key="i.id">
                         <td><p class="font-semibold text-slate-900">{{ i.name }}</p><p class="text-xs text-slate-600">{{ i.category }}</p></td>
-                        <td class="text-slate-700">{{ i.location ?? 'Not set' }}</td>
+                        <td><BranchLocation :branch="i.branch" :location="i.location" /></td>
                         <td class="num text-slate-900">{{ num(i.qty_on_hand) }} {{ i.unit }}</td>
                         <td class="num text-slate-700">{{ num(i.reorder_level) }} {{ i.unit }}</td>
                         <td class="num text-slate-900">{{ peso(i.unit_price) }}</td>
@@ -202,6 +210,9 @@ function save() {
                         <option value="" disabled>Select category…</option>
                         <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
                     </select>
+                </FormField>
+                <FormField id="f-branch" label="Branch" :error="form.errors.branch_id">
+                    <BranchSelect id="f-branch" v-model="form.branch_id" class="field" />
                 </FormField>
                 <FormField id="f-loc" label="Storage location" :error="form.errors.location">
                     <input id="f-loc" v-model="form.location" list="known-locations" required maxlength="100" placeholder="For example: Freezer 1, Dry Storage - Shelf A" class="field" />

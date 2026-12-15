@@ -22,7 +22,7 @@ class InventoryRequestController extends Controller
             'to' => ['nullable', 'date'],
         ]);
 
-        $requests = InventoryRequest::with(['items.item', 'requester'])
+        $requests = InventoryRequest::with(['items.item.branch', 'requester'])
             ->where('requested_by', $request->user()->id)
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->whereLike('request_code', "%{$term}%"))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
@@ -40,7 +40,7 @@ class InventoryRequestController extends Controller
                 'from' => $filters['from'] ?? '',
                 'to' => $filters['to'] ?? '',
             ],
-            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'name', 'unit']),
+            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'branch_id', 'name', 'unit']),
         ]);
     }
 

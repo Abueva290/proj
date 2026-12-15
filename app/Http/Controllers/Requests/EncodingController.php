@@ -18,10 +18,10 @@ class EncodingController extends Controller
         $status = $request->validate(['status' => ['nullable', 'in:pending,approved,rejected']])['status'] ?? '';
 
         return Inertia::render('Requests/Encoding', [
-            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'name', 'unit', 'qty_on_hand']),
+            'items' => InventoryItem::active()->orderBy('name')->get(['id', 'branch_id', 'name', 'unit', 'qty_on_hand']),
             'status' => $status,
             'nextCode' => InventoryRequest::nextCode(),
-            'recent' => InventoryRequest::with(['items.item', 'requester'])
+            'recent' => InventoryRequest::with(['items.item.branch', 'requester'])
                 ->where('requested_by', $request->user()->id)
                 ->when($status, fn ($q) => $q->where('status', $status))
                 ->latest()->latest('id')

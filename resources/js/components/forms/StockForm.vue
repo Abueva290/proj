@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import BranchSelect from '@/components/forms/BranchSelect.vue';
 import FormField from '@/components/forms/FormField.vue';
 import ConfirmDialog from '@/components/ui-kit/ConfirmDialog.vue';
 import SummaryList from '@/components/ui-kit/SummaryList.vue';
 import { num, peso } from '@/lib/format';
-import type { ItemOption, SupplierOption } from '@/types';
-import { useForm } from '@inertiajs/vue3';
+import type { ItemOption, SharedData, SupplierOption } from '@/types';
+import { useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{ mode: 'in' | 'out'; items: ItemOption[]; suppliers?: SupplierOption[] }>();
@@ -12,6 +13,9 @@ const props = defineProps<{ mode: 'in' | 'out'; items: ItemOption[]; suppliers?:
 const isIn = computed(() => props.mode === 'in');
 const title = computed(() => (isIn.value ? 'Stock In' : 'Stock Out'));
 const form = useForm({ inventory_item_id: '' as number | '', quantity: '' as number | '', unit_price: '' as number | '', supplier_id: '' as number | '', notes: '' });
+const branch = ref<number | ''>('');
+const branchName = computed(() => usePage<SharedData>().props.branches.find((b) => b.id === branch.value)?.name ?? '');
+const branchItems = computed(() => props.items.filter((i) => i.branch_id === branch.value));
 const selected = computed(() => props.items.find((i) => i.id === form.inventory_item_id));
 const total = computed(() => Number(form.quantity || 0) * Number(form.unit_price || 0));
 const confirming = ref(false);
@@ -28,6 +32,7 @@ const summary = computed(() => {
     const qty = Number(form.quantity);
     const after = (item.qty_on_hand ?? 0) + (isIn.value ? qty : -qty);
     return [
+        { label: 'Branch', value: branchName.value },
         { label: 'Item', value: item.name },
         { label: 'Location', value: item.location ?? 'Not set' },
         ...(isIn.value ? [{ label: 'Supplier', value: props.suppliers?.find((s) => s.id === form.supplier_id)?.name ?? 'None' }] : []),
@@ -55,10 +60,15 @@ function save() {
     <form class="card space-y-4 p-5" @submit.prevent="confirming = true">
         <h2 class="text-lg font-semibold text-slate-900">New {{ title }} Entry</h2>
 
+        <FormField id="stock-branch" label="Branch">
+            <BranchSelect id="stock-branch" v-model="branch" class="field" @change="form.inventory_item_id = ''" />
+            <p v-if="branch && !branchItems.length" class="mt-1 text-sm text-slate-600">{{ branchName }} has no items yet. The Controller can add them in Inventory Records.</p>
+        </FormField>
+
         <FormField id="stock-item" label="Item" :error="form.errors.inventory_item_id">
-            <select id="stock-item" v-model="form.inventory_item_id" class="field" required>
-                <option value="" disabled>Select item…</option>
-                <option v-for="i in items" :key="i.id" :value="i.id">{{ i.name }}</option>
+            <select id="stock-item" v-model="form.inventory_item_id" class="field" required :disabled="!branch">
+                <option value="" disabled>{{ branch ? 'Select item…' : 'Select a branch first' }}</option>
+                <option v-for="i in branchItems" :key="i.id" :value="i.id">{{ i.name }}</option>
             </select>
         </FormField>
 

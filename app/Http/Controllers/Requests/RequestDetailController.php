@@ -17,7 +17,7 @@ class RequestDetailController extends Controller
     {
         Gate::authorize('view', $inventoryRequest);
 
-        $inventoryRequest->load(['items.item', 'requester', 'reviewer', 'statusLogs.user', 'resubmission', 'resubmittedFrom']);
+        $inventoryRequest->load(['items.item.branch', 'requester', 'reviewer', 'statusLogs.user', 'resubmission', 'resubmittedFrom']);
         $user = $request->user();
 
         $canResubmit = $inventoryRequest->status === InventoryRequest::REJECTED
@@ -38,7 +38,7 @@ class RequestDetailController extends Controller
                     'quantity' => $l->quantity_requested,
                 ])->values(),
             ],
-            'branch' => config('lemongrass.branch_name'),
+            'branch' => $inventoryRequest->branchName(),
             'timeline' => $inventoryRequest->statusLogs->map(fn ($l) => [
                 'id' => $l->id,
                 'from' => $l->from_status,
@@ -50,7 +50,7 @@ class RequestDetailController extends Controller
             'canReview' => $user->can('review', $inventoryRequest),
             'canResubmit' => $canResubmit,
             'resubmitAction' => $user->hasRole(User::ROLE_STAFF) ? '/encoding' : '/inventory-requests',
-            'items' => $canResubmit ? InventoryItem::active()->orderBy('name')->get(['id', 'name', 'unit']) : [],
+            'items' => $canResubmit ? InventoryItem::active()->orderBy('name')->get(['id', 'branch_id', 'name', 'unit']) : [],
         ]);
     }
 }

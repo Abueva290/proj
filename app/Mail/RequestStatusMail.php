@@ -37,7 +37,7 @@ class RequestStatusMail extends Mailable
 
     public function content(): Content
     {
-        $request = $this->inventoryRequest->loadMissing(['items.item', 'requester', 'reviewer']);
+        $request = $this->inventoryRequest->loadMissing(['items.item.branch', 'requester', 'reviewer']);
 
         return new Content(
             view: 'emails.request',
@@ -47,7 +47,7 @@ class RequestStatusMail extends Mailable
                 'event' => $this->event,
                 'name' => $this->recipientName,
                 'forSupervisor' => $this->forSupervisor && $this->event !== UserNotification::SUBMITTED,
-                'branch' => config('lemongrass.branch_name'),
+                'branch' => config('lemongrass.business_name').' - '.$request->branchName(),
                 'url' => route('requests.show', $request),
                 'logo' => public_path('images/lemongrass-logo-email.jpg'),
             ],

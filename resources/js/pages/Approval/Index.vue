@@ -89,6 +89,7 @@ const selected = ref<InventoryRequestRow | null>(null);
                 <thead>
                     <tr>
                         <th scope="col">Request ID</th>
+                        <th scope="col">Branch</th>
                         <th scope="col">Requested by</th>
                         <th scope="col">Date</th>
                         <th scope="col" class="num">Items</th>
@@ -100,6 +101,7 @@ const selected = ref<InventoryRequestRow | null>(null);
                 <tbody>
                     <tr v-for="r in requests.data" :key="r.id">
                         <td><Link :href="`/requests/${r.id}`" class="font-semibold text-slate-900 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-light">{{ r.request_code }}</Link></td>
+                        <td class="font-medium text-slate-900">{{ r.branch }}</td>
                         <td class="text-slate-800">{{ r.requester }}</td>
                         <td class="text-slate-700">{{ r.date }}</td>
                         <td class="num">{{ r.items_count }}</td>

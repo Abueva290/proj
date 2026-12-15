@@ -20,7 +20,7 @@ defineEmits<{ (e: 'view', row: InventoryRequestRow): void }>();
             </thead>
             <tbody>
                 <tr v-for="r in rows" :key="r.id">
-                    <td><p class="font-semibold text-slate-900">{{ r.request_code }}</p><p class="text-xs text-slate-600">{{ r.date }}</p></td>
+                    <td><p class="font-semibold text-slate-900">{{ r.request_code }}</p><p class="text-xs text-slate-600">{{ r.branch }} · {{ r.date }}</p></td>
                     <td class="num text-slate-800">{{ r.items_count }}</td>
                     <td><StatusBadge :status="r.status" /></td>
                     <td class="text-right"><button class="btn btn-secondary btn-sm" :aria-label="`View ${r.request_code}`" @click="$emit('view', r)">View</button></td>

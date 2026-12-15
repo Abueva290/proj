@@ -20,6 +20,7 @@ defineEmits<{ (e: 'view', row: InventoryRequestRow): void; (e: 'new-entry'): voi
             <thead>
                 <tr>
                     <th scope="col">Request</th>
+                    <th scope="col">Branch</th>
                     <th scope="col">Date</th>
                     <th scope="col" class="num">Items</th>
                     <th scope="col">Status</th>
@@ -29,6 +30,7 @@ defineEmits<{ (e: 'view', row: InventoryRequestRow): void; (e: 'new-entry'): voi
             <tbody>
                 <tr v-for="r in rows" :key="r.id">
                     <td class="font-semibold text-slate-900">{{ r.request_code }}</td>
+                    <td class="text-slate-800">{{ r.branch }}</td>
                     <td class="text-slate-700">{{ r.date }}</td>
                     <td class="num text-slate-800">{{ r.items_count }}</td>
                     <td><StatusBadge :status="r.status" /></td>

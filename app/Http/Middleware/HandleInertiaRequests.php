@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Branch;
 use App\Models\InventoryRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class HandleInertiaRequests extends Middleware
                 'recent' => $request->user()->userNotifications()->with('request:id,request_code')->limit(6)->get()->map(fn ($n) => $n->toPayload())->values(),
                 'pending_approvals' => $request->user()->hasRole(User::ROLE_CONTROLLER) ? InventoryRequest::pending()->count() : null,
             ] : null,
+            'branches' => fn () => $request->user() ? Branch::orderBy('name')->get(['id', 'name']) : [],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
             ],

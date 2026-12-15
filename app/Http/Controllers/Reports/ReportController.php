@@ -27,7 +27,7 @@ class ReportController extends Controller
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'locations' => InventoryItem::locations(),
             'suppliers' => Supplier::orderBy('name')->get(['id', 'name']),
-            'branch' => config('lemongrass.branch_name'),
+            'business' => config('lemongrass.business_name'),
             'generatedAt' => now()->toIso8601String(),
         ]);
     }
@@ -38,6 +38,7 @@ class ReportController extends Controller
             'type' => ['nullable', Rule::in(ReportService::TYPES)],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
+            'branch' => ['nullable', 'integer'],
             'category' => ['nullable', 'integer'],
             'location' => ['nullable', 'string', 'max:100'],
             'level' => ['nullable', Rule::in(array_keys(ReportService::LEVELS))],
@@ -52,6 +53,7 @@ class ReportController extends Controller
             'type' => $data['type'] ?? 'stock',
             'from' => $data['from'] ?? $today->startOfYear()->toDateString(),
             'to' => $data['to'] ?? $today->toDateString(),
+            'branch' => $data['branch'] ?? '',
             'category' => $data['category'] ?? '',
             'location' => $data['location'] ?? '',
             'level' => $data['level'] ?? '',

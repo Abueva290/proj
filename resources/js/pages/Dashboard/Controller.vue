@@ -16,7 +16,7 @@ defineProps<{
     charts: DashboardCharts;
     stats: { pending: number; oldest_pending_date: string | null; approved_today: number; rejected: number; low_stock: number };
     queue: InventoryRequestRow[];
-    lowStock: { id: number; name: string; location: string | null; qty_on_hand: number; unit: string; status: string }[];
+    lowStock: { id: number; name: string; branch: string | null; location: string | null; qty_on_hand: number; unit: string; status: string }[];
 }>();
 
 const user = computed(() => usePage<SharedData>().props.auth.user);

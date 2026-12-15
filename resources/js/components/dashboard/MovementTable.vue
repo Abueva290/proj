@@ -10,7 +10,7 @@ defineProps<{ rows: StockMovement[] }>();
 </script>
 
 <template>
-    <TableCard title="Recent Inventory Movement" subtitle="Latest stock in, stock out and approved restocks across the branch">
+    <TableCard title="Recent Inventory Movement" subtitle="Latest stock in, stock out and approved restocks across all branches">
         <table v-if="rows.length" class="data-table">
             <caption class="sr-only">Recent inventory movement</caption>
             <thead>
@@ -25,7 +25,7 @@ defineProps<{ rows: StockMovement[] }>();
             <tbody>
                 <tr v-for="m in rows" :key="m.id">
                     <td class="whitespace-nowrap text-slate-700">{{ shortDateTime(m.created_at) }}</td>
-                    <td class="font-semibold text-slate-900">{{ m.item }}</td>
+                    <td><p class="font-semibold text-slate-900">{{ m.item }}</p><p class="text-xs text-slate-600">{{ m.branch ?? 'No branch' }}</p></td>
                     <td><MovementType :type="m.type" /></td>
                     <td :class="['num font-semibold', m.type === 'stock_out' ? 'text-slate-900' : 'text-emerald-800']">
                         {{ m.type === 'stock_out' ? '−' : '+' }}{{ m.quantity }} {{ m.unit }}

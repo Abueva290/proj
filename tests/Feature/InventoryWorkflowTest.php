@@ -133,13 +133,13 @@ class InventoryWorkflowTest extends TestCase
         $categoryId = InventoryItem::first()->category_id;
 
         $this->as('controller')->post('/inventory-records', [
-            'name' => 'Sea Salt', 'category_id' => $categoryId, 'location' => 'Dry Storage - Shelf A', 'unit_price' => 30, 'qty_on_hand' => 12, 'unit' => 'kg', 'reorder_level' => 4,
+            'name' => 'Sea Salt', 'category_id' => $categoryId, 'branch_id' => \App\Models\Branch::value('id'), 'location' => 'Dry Storage - Shelf A', 'unit_price' => 30, 'qty_on_hand' => 12, 'unit' => 'kg', 'reorder_level' => 4,
         ])->assertSessionHasNoErrors();
 
         $item = InventoryItem::where('name', 'Sea Salt')->firstOrFail();
 
         $this->as('controller')->put("/inventory-records/{$item->id}", [
-            'name' => 'Sea Salt', 'category_id' => $categoryId, 'location' => 'Dry Storage - Shelf A', 'unit_price' => 30, 'qty_on_hand' => 12, 'unit' => 'kg', 'reorder_level' => 20,
+            'name' => 'Sea Salt', 'category_id' => $categoryId, 'branch_id' => \App\Models\Branch::value('id'), 'location' => 'Dry Storage - Shelf A', 'unit_price' => 30, 'qty_on_hand' => 12, 'unit' => 'kg', 'reorder_level' => 20,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame(InventoryItem::LOW_STOCK, $item->fresh()->status);

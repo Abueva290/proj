@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'branch_name' => env('BRANCH_NAME', 'Lemongrass Buffet - Main Branch'),
+    'business_name' => env('BUSINESS_NAME', 'Lemongrass Buffet'),
 
     'timezone' => env('LEMONGRASS_TIMEZONE', 'Asia/Manila'),
 

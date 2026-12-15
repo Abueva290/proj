@@ -359,7 +359,7 @@ class NotificationTest extends TestCase
                     && str_contains($html, $this->staff->name)
                     && str_contains($html, $this->controller->name)
                     && str_contains($html, 'Delivery on Friday')
-                    && str_contains($html, config('lemongrass.branch_name'))
+                    && str_contains($html, 'Lemongrass Buffet - Agdao')
                     && str_contains($html, "/requests/{$request->id}")
                     && str_contains($text, "Decided by: {$this->controller->name}");
             });

@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body,
+html {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    :root {
+        --background: 0 0% 100%;
+        --foreground: 0 0% 3.9%;
+        --card: 0 0% 100%;
+        --card-foreground: 0 0% 3.9%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 0 0% 3.9%;
+        --primary: 0 0% 9%;
+        --primary-foreground: 0 0% 98%;
+        --secondary: 0 0% 92.1%;
+        --secondary-foreground: 0 0% 9%;
+        --muted: 0 0% 96.1%;
+        --muted-foreground: 0 0% 45.1%;
+        --accent: 0 0% 96.1%;
+        --accent-foreground: 0 0% 9%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 0 0% 92.8%;
+        --input: 0 0% 89.8%;
+        --ring: 0 0% 3.9%;
+        --chart-1: 12 76% 61%;
+        --chart-2: 173 58% 39%;
+        --chart-3: 197 37% 24%;
+        --chart-4: 43 74% 66%;
+        --chart-5: 27 87% 67%;
+        --radius: 0.5rem;
+        --sidebar-background: 0 0% 98%;
+        --sidebar-foreground: 240 5.3% 26.1%;
+        --sidebar-primary: 0 0% 10%;
+        --sidebar-primary-foreground: 0 0% 98%;
+        --sidebar-accent: 0 0% 94%;
+        --sidebar-accent-foreground: 0 0% 30%;
+        --sidebar-border: 0 0% 91%;
+        --sidebar-ring: 217.2 91.2% 59.8%;
+    }
+
+    .dark {
+        --background: 0 0% 3.9%;
+        --foreground: 0 0% 98%;
+        --card: 0 0% 3.9%;
+        --card-foreground: 0 0% 98%;
+        --popover: 0 0% 3.9%;
+        --popover-foreground: 0 0% 98%;
+        --primary: 0 0% 98%;
+        --primary-foreground: 0 0% 9%;
+        --secondary: 0 0% 14.9%;
+        --secondary-foreground: 0 0% 98%;
+        --muted: 0 0% 6.9%;
+        --muted-foreground: 0 0% 63.9%;
+        --accent: 0 0% 14.9%;
+        --accent-foreground: 0 0% 98%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 0 0% 14.9%;
+        --input: 0 0% 14.9%;
+        --ring: 0 0% 83.1%;
+        --chart-1: 220 70% 50%;
+        --chart-2: 160 60% 45%;
+        --chart-3: 30 80% 55%;
+        --chart-4: 280 65% 60%;
+        --chart-5: 340 75% 55%;
+        --sidebar-background: 0 0% 7%;
+        --sidebar-foreground: 0 0% 95.9%;
+        --sidebar-primary: 360, 100%, 100%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 0 0% 15.9%;
+        --sidebar-accent-foreground: 240 4.8% 95.9%;
+        --sidebar-border: 0 0% 15.9%;
+        --sidebar-ring: 217.2 91.2% 59.8%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@layer base {
+    :root {
+        --field-text: #0f172a;
+        --field-bg: #ffffff;
+        --field-placeholder: #64748b;
+    }
+
+    .dark {
+        --field-text: #f1f5f9;
+        --field-bg: #0f172a;
+        --field-placeholder: #94a3b8;
+    }
+
+    input,
+    select,
+    textarea {
+        color: var(--field-text);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--field-placeholder);
+        opacity: 1;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+        -webkit-text-fill-color: var(--field-text);
+        caret-color: var(--field-text);
+        box-shadow: 0 0 0 1000px var(--field-bg) inset;
+        transition: background-color 99999s ease-out 0s;
+    }
+
+    @media (max-width: 767px) {
+        input,
+        select,
+        textarea {
+            font-size: 16px;
+        }
+    }
+
+    :focus-visible {
+        outline: 2px solid #059669;
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-xl border border-slate-200 bg-white shadow-card;
+    }
+
+    .field {
+        @apply h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder-slate-500
+            hover:border-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/30
+            dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400;
+    }
+
+    .field-sm {
+        @apply h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder-slate-500
+            hover:border-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/30;
+    }
+
+    textarea.field {
+        @apply h-auto py-2;
+    }
+
+    .btn {
+        @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2
+            disabled:pointer-events-none disabled:opacity-50;
+    }
+    .btn-primary { @apply bg-forest-light text-white hover:bg-forest; }
+    .btn-success { @apply bg-emerald-700 text-white hover:bg-emerald-800; }
+    .btn-danger { @apply border border-red-300 bg-white text-red-700 hover:bg-red-50; }
+    .btn-danger-solid { @apply bg-red-700 text-white hover:bg-red-800; }
+    .btn-secondary { @apply border border-slate-300 bg-white text-slate-800 hover:bg-slate-50; }
+    .btn-sm { @apply h-9 px-3 text-sm; }
+
+    .data-table {
+        @apply w-full text-left text-sm;
+    }
+    .data-table thead {
+        @apply bg-slate-50 text-xs uppercase tracking-wide text-slate-600;
+    }
+    .data-table th {
+        @apply whitespace-nowrap border-b border-slate-200 px-3 py-3 font-semibold;
+    }
+    .data-table td {
+        @apply px-3 py-3.5 align-middle;
+    }
+    /* First and last columns line up with the card title and toolbar (px-5). */
+    .data-table :is(th, td):first-child { @apply pl-5; }
+    .data-table :is(th, td):last-child { @apply pr-5; }
+    /* Numbers share one right edge, with room before the next column. */
+    .data-table .num { @apply whitespace-nowrap text-right tabular-nums; }
+    .data-table .num + :not(.num) { @apply pl-8; }
+    .data-table tbody tr {
+        @apply border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .card {
+        box-shadow: none;
+    }
+
+    .data-table td,
+    .data-table th {
+        padding-top: 0.3rem;
+        padding-bottom: 0.3rem;
+    }
+
+    .data-table thead {
+        display: table-header-group;
+    }
+
+    .data-table tr {
+        break-inside: avoid;
+    }
+}

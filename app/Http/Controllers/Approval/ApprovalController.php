@@ -30,8 +30,8 @@ class ApprovalController extends Controller
         $requests = InventoryRequest::with(['items.item', 'requester'])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(function ($w) use ($term) {
-                $w->where('request_code', 'like', "%{$term}%")
-                    ->orWhereHas('requester', fn ($r) => $r->where('name', 'like', "%{$term}%"));
+                $w->whereLike('request_code', "%{$term}%")
+                    ->orWhereHas('requester', fn ($r) => $r->whereLike('name', "%{$term}%"));
             }))
             ->when($filters['from'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
             ->when($filters['to'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '<=', $v))

@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Hosting services end HTTPS at their proxy, so trust it to keep links and redirects on https.
+        $middleware->trustProxies(at: '*');
         $middleware->alias(['role' => EnsureUserHasRole::class]);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/dashboard');

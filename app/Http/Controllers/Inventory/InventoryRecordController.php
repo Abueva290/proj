@@ -29,7 +29,7 @@ class InventoryRecordController extends Controller
             ->when($archived, fn ($q) => $q->archived(), fn ($q) => $q->active())
             ->when($filters['search'] ?? null, function ($q, $term) {
                 $q->where(function ($q) use ($term) {
-                    $q->where('name', 'like', "%{$term}%");
+                    $q->whereLike('name', "%{$term}%");
                     if (ctype_digit($term)) {
                         $q->orWhere('id', (int) $term);
                     }

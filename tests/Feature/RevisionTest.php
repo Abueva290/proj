@@ -144,7 +144,7 @@ class RevisionTest extends TestCase
     public function test_report_days_follow_manila_time()
     {
         // 2026-03-01 20:00 UTC is already March 2 in Manila.
-        StockTransaction::forceCreate(['inventory_item_id' => 1, 'user_id' => 1, 'type' => 'stock_in', 'quantity' => 1, 'unit_price' => 1, 'created_at' => '2026-03-01 20:00:00']);
+        StockTransaction::forceCreate(['inventory_item_id' => $this->item('Pork')->id, 'user_id' => User::value('id'), 'type' => 'stock_in', 'quantity' => 1, 'unit_price' => 1, 'created_at' => '2026-03-01 20:00:00']);
 
         $this->as('controller')->get('/reports?type=movement&from=2026-03-01&to=2026-03-01')->assertInertia(fn ($p) => $p->has('rows', 0));
         $this->as('controller')->get('/reports?type=movement&from=2026-03-02&to=2026-03-02')->assertInertia(fn ($p) => $p->has('rows', 1));
@@ -217,7 +217,7 @@ class RevisionTest extends TestCase
         $this->travelTo('2026-12-15 17:00:00'); // Dec 16, 1:00 AM in Manila
         StockTransaction::query()->delete();
         $rice = $this->item('Jasmine Rice')->id;
-        $add = fn ($type, $qty, $price, $at) => StockTransaction::forceCreate(['inventory_item_id' => $rice, 'user_id' => 1, 'type' => $type, 'quantity' => $qty, 'unit_price' => $price, 'created_at' => $at]);
+        $add = fn ($type, $qty, $price, $at) => StockTransaction::forceCreate(['inventory_item_id' => $rice, 'user_id' => User::value('id'), 'type' => $type, 'quantity' => $qty, 'unit_price' => $price, 'created_at' => $at]);
         $add('stock_in', 2, 50, '2026-12-15 16:30:00');
         $add('request_approval', 1, 50, '2026-12-15 16:40:00');
         $add('stock_out', 1, 50, '2026-12-15 15:30:00');
@@ -272,5 +272,23 @@ class RevisionTest extends TestCase
         $this->as('controller')->get('/suppliers?view=archived')->assertInertia(fn ($p) => $p->where('suppliers.total', 1));
         $this->as('controller')->post("/suppliers/{$supplier->id}/restore");
         $this->assertNull($supplier->fresh()->archived_at);
+    }
+
+    public function test_setup_command_never_touches_existing_data()
+    {
+        $rice = $this->item('Jasmine Rice');
+        $rice->update(['qty_on_hand' => 123]);
+        $this->artisan('lemongrass:setup')->assertSuccessful();
+        $this->assertEquals(123, $rice->fresh()->qty_on_hand);
+    }
+
+    public function test_setup_refuses_the_demo_password_in_production()
+    {
+        User::query()->delete();
+        $this->app['env'] = 'production';
+
+        config(['lemongrass.seed_password' => 'password']);
+        $this->artisan('lemongrass:setup')->assertFailed();
+        $this->assertSame(0, User::count());
     }
 }

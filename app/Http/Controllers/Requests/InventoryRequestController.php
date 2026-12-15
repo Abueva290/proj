@@ -24,7 +24,7 @@ class InventoryRequestController extends Controller
 
         $requests = InventoryRequest::with(['items.item', 'requester'])
             ->where('requested_by', $request->user()->id)
-            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where('request_code', 'like', "%{$term}%"))
+            ->when($filters['q'] ?? null, fn ($q, $term) => $q->whereLike('request_code', "%{$term}%"))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filters['from'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
             ->when($filters['to'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '<=', $v))

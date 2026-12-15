@@ -23,8 +23,8 @@ class SupplierController extends Controller
         $suppliers = Supplier::query()
             ->when($archived, fn ($q) => $q->archived(), fn ($q) => $q->active())
             ->when($filters['search'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w
-                ->where('name', 'like', "%{$term}%")
-                ->orWhere('contact_person', 'like', "%{$term}%")))
+                ->whereLike('name', "%{$term}%")
+                ->orWhereLike('contact_person', "%{$term}%")))
             ->withCount('deliveries')
             ->withSum('deliveries as purchased', DB::raw('quantity * unit_price'))
             ->orderBy('name')

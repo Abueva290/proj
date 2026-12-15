@@ -24,7 +24,7 @@ class UserSeeder extends Seeder
                 continue;
             }
 
-            User::create($user + ['password' => 'password']);
+            User::create($user + ['password' => config('lemongrass.seed_password')]);
         }
     }
 }

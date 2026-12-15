@@ -60,6 +60,16 @@ mysqldump -uroot --skip-extended-insert --add-drop-table lemongrass_ims > databa
 - **Archive**: items are archived, never deleted (Controller, **Inventory Records**). Archived items leave stock entries, new requests and stock totals, keep their history, and can be restored. An item in a pending request cannot be archived.
 - Every save, submit, approve, reject and logout asks for confirmation.
 
+## Deploy on Render
+
+The repository has a `render.yaml` Blueprint and a `Dockerfile`.
+
+1. In Render choose **New > Blueprint** and pick this repository.
+2. When asked for `SEED_PASSWORD`, type a private password (8 or more characters). The accounts `supervisor`, `staff` and `controller` start with it instead of `password`.
+3. Click **Apply** and wait for the first deploy.
+
+Free plan limits: the app sleeps after 15 minutes without visitors, the free Postgres database expires 30 days after it is created, and email cannot be sent (bell notifications still work).
+
 ## Email and in-system notifications
 
 Who gets notified:

@@ -43,7 +43,7 @@ class NotificationService
         $adjusted = $approved && $request->items()->get()->contains(fn ($line) => $line->wasAdjusted());
         $title = $approved ? "Request {$request->request_code} approved" : "Request {$request->request_code} rejected";
         $message = $approved
-            ? "{$request->request_code} was approved".($adjusted ? ' with adjusted quantities' : '').' and the stock has been updated.'
+            ? "{$request->request_code} was approved".($adjusted ? ' with adjusted quantities' : '').' and is now for delivery. Stock is added once it is received.'
             : "{$request->request_code} was rejected. Reason: {$request->rejection_reason}";
 
         if ($requester) {
@@ -61,6 +61,33 @@ class NotificationService
 
         foreach ($supervisors as $supervisor) {
             $this->deliver($supervisor, $supervisor->email, $request, $type, $log, $title, $supervisorMessage, true);
+        }
+
+        if ($approved) {
+            $this->ring(User::where('role', User::ROLE_STAFF)->whereKeyNot($request->requested_by)->get(), $request, UserNotification::FOR_DELIVERY,
+                "Delivery expected: {$request->request_code}", "{$request->request_code} for {$request->branchName()} was approved. Mark it as received in Deliveries when it arrives.");
+        }
+    }
+
+    /** Bell only: tells the people who are waiting that the items arrived. */
+    public function requestReceived(InventoryRequest $request, User $receiver): void
+    {
+        $users = User::where('role', User::ROLE_CONTROLLER)->orWhere('id', $request->requested_by)->get();
+        $this->ring($users->where('id', '!=', $receiver->id), $request, UserNotification::RECEIVED,
+            "Request {$request->request_code} received", "{$receiver->name} received {$request->request_code} for {$request->branchName()}. The items were added to stock.");
+    }
+
+    private function ring(iterable $users, InventoryRequest $request, string $type, string $title, string $message): void
+    {
+        foreach ($users as $user) {
+            try {
+                UserNotification::firstOrCreate(
+                    ['dedupe_key' => "{$type}:{$request->id}:u{$user->id}"],
+                    ['user_id' => $user->id, 'inventory_request_id' => $request->id, 'type' => $type, 'title' => $title, 'message' => $message],
+                );
+            } catch (Throwable $e) {
+                report($e);
+            }
         }
     }
 

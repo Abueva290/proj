@@ -19,11 +19,12 @@ class RequestSeeder extends Seeder
 
         $supervisor = User::where('username', 'supervisor')->firstOrFail();
         $controller = User::where('username', 'controller')->firstOrFail();
+        $staff = User::where('username', 'staff')->firstOrFail();
         $items = InventoryItem::pluck('id', 'name');
 
         $requests = [
             ['IR-2026-001', 'pending', ['Chicken Breast' => 10, 'Pork' => 8, 'Fresh Tomatoes' => 6], null],
-            ['IR-2026-002', 'approved', ['Jasmine Rice' => 25, 'Cooking Oil' => 10], null],
+            ['IR-2026-002', 'received', ['Jasmine Rice' => 25, 'Cooking Oil' => 10], null],
             ['IR-2026-003', 'pending', ['Lettuce' => 6, 'Fresh Lemongrass' => 8], null],
             ['IR-2026-004', 'rejected', ['Coconut Milk' => 30, 'Cooking Oil' => 20], 'Current stock is still above the reorder level.'],
             ['IR-2026-005', 'approved', ['Chicken Breast' => 15, 'Fresh Tomatoes' => 10, 'Pork' => 12], null],
@@ -41,25 +42,27 @@ class RequestSeeder extends Seeder
                 'rejection_reason' => $reason,
                 'reviewed_by' => $status === 'pending' ? null : $controller->id,
                 'reviewed_at' => $status === 'pending' ? null : $date->copy()->addHours(3),
+                'received_by' => $status === 'received' ? $staff->id : null,
+                'received_at' => $status === 'received' ? $date->copy()->addDay() : null,
                 'created_at' => $date,
                 'updated_at' => $date,
             ]);
 
-            $this->seedStatusLogs($request, $supervisor, $controller, $status, $reason, $date);
+            $this->seedStatusLogs($request, $supervisor, $controller, $staff, $status, $reason, $date);
 
             foreach ($lines as $name => $qty) {
                 $request->items()->create([
                     'inventory_item_id' => $items[$name],
                     'quantity_requested' => $qty,
-                    'quantity_approved' => $status === 'approved' ? $qty : null,
+                    'quantity_approved' => in_array($status, ['approved', 'received'], true) ? $qty : null,
                 ]);
             }
         }
 
-        $this->seedMovementHistory($items, $controller);
+        $this->seedMovementHistory($items, $staff);
     }
 
-    private function seedStatusLogs(InventoryRequest $request, User $supervisor, User $controller, string $status, ?string $reason, $date): void
+    private function seedStatusLogs(InventoryRequest $request, User $supervisor, User $controller, User $staff, string $status, ?string $reason, $date): void
     {
         $base = ['inventory_request_id' => $request->id];
 
@@ -73,23 +76,30 @@ class RequestSeeder extends Seeder
         if ($status !== InventoryRequest::PENDING) {
             RequestStatusLog::forceCreate($base + [
                 'from_status' => InventoryRequest::PENDING,
-                'to_status' => $status,
+                'to_status' => $status === InventoryRequest::RECEIVED ? InventoryRequest::APPROVED : $status,
                 'user_id' => $controller->id,
                 'remarks' => $reason,
                 'created_at' => $date->copy()->addHours(3),
             ]);
         }
+
+        if ($status === InventoryRequest::RECEIVED) {
+            RequestStatusLog::forceCreate($base + [
+                'from_status' => InventoryRequest::APPROVED,
+                'to_status' => InventoryRequest::RECEIVED,
+                'user_id' => $staff->id,
+                'created_at' => $date->copy()->addDay(),
+            ]);
+        }
     }
 
-    private function seedMovementHistory($items, User $controller): void
+    private function seedMovementHistory($items, User $staff): void
     {
-        $staff = User::where('username', 'staff')->firstOrFail();
-
         $prices = InventoryItem::pluck('unit_price', 'name');
 
         $history = [
-            [$controller, StockTransaction::REQUEST_APPROVAL, 'Jasmine Rice', 25, 'Approved IR-2026-002', 22],
-            [$controller, StockTransaction::REQUEST_APPROVAL, 'Cooking Oil', 10, 'Approved IR-2026-002', 22],
+            [$staff, StockTransaction::REQUEST_APPROVAL, 'Jasmine Rice', 25, 'Received IR-2026-002', 22],
+            [$staff, StockTransaction::REQUEST_APPROVAL, 'Cooking Oil', 10, 'Received IR-2026-002', 22],
             [$staff, StockTransaction::STOCK_IN, 'Coconut Milk', 12, 'Supplier delivery', 5],
             [$staff, StockTransaction::STOCK_OUT, 'Chicken Breast', 4, 'Lunch service', 3],
             [$staff, StockTransaction::STOCK_OUT, 'Fresh Tomatoes', 2, 'Salad bar', 2],

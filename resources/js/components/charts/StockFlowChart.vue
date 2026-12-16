@@ -47,7 +47,7 @@ const reportUrl = computed(() => `/reports?type=movement&from=${shown.value[0]?.
 </script>
 
 <template>
-    <TableCard title="Stock In vs Stock Out" subtitle="Cost per day. Stock in includes approved requests.">
+    <TableCard title="Stock In vs Stock Out" subtitle="Cost per day. Stock in includes received requests.">
         <template #actions>
             <div class="inline-flex rounded-lg border border-slate-300 p-0.5" role="group" aria-label="Chart period">
                 <button
@@ -107,7 +107,7 @@ const reportUrl = computed(() => `/reports?type=movement&from=${shown.value[0]?.
                 </div>
             </div>
         </div>
-        <EmptyState v-else :title="`No priced stock movement in the last ${range} days`" text="Stock in, stock out and approved requests will be charted here." :icon="ChartColumn" />
+        <EmptyState v-else :title="`No priced stock movement in the last ${range} days`" text="Stock in, stock out and received requests will be charted here." :icon="ChartColumn" />
 
         <template #footer>
             <div class="flex flex-wrap items-center justify-between gap-2">

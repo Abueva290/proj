@@ -7,7 +7,6 @@ use App\Models\InventoryItem;
 use App\Models\InventoryRequest;
 use App\Models\StockTransaction;
 use App\Models\User;
-use App\Support\LocalDate;
 
 class DashboardService
 {
@@ -23,7 +22,7 @@ class DashboardService
                 'submitted' => (int) $counts->sum(),
                 'this_week' => (clone $mine)->where('created_at', '>=', now()->startOfWeek())->count(),
                 'pending' => (int) ($counts[InventoryRequest::PENDING] ?? 0),
-                'approved' => (int) ($counts[InventoryRequest::APPROVED] ?? 0),
+                'for_delivery' => InventoryRequest::where('status', InventoryRequest::APPROVED)->count(),
                 'rejected' => (int) ($counts[InventoryRequest::REJECTED] ?? 0),
             ],
             'recent' => (clone $mine)->with(['items.item.branch', 'requester'])->latest()->latest('id')->limit(6)->get()
@@ -45,7 +44,7 @@ class DashboardService
             'stats' => [
                 'pending' => (clone $pending)->count(),
                 'oldest_pending_date' => (clone $pending)->oldest()->first()?->created_at?->toDateString(),
-                'approved_today' => InventoryRequest::where('status', InventoryRequest::APPROVED)->where('reviewed_at', '>=', LocalDate::today()->utc())->count(),
+                'for_delivery' => InventoryRequest::where('status', InventoryRequest::APPROVED)->count(),
                 'rejected' => InventoryRequest::where('status', InventoryRequest::REJECTED)->where('reviewed_at', '>=', now()->subDays(30))->count(),
                 'low_stock' => InventoryItem::active()->needsRestock()->count(),
             ],

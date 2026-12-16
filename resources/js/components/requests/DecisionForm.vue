@@ -123,7 +123,7 @@ function submitReject() {
     <ConfirmDialog
         :open="confirming === 'approve'"
         :title="`Approve ${request.request_code}?`"
-        :description="adjustedCount ? `You adjusted ${adjustedCount} item${adjustedCount === 1 ? '' : 's'}. These quantities will be added to stock.` : 'These quantities will be added to stock.'"
+        :description="adjustedCount ? `You adjusted ${adjustedCount} item${adjustedCount === 1 ? '' : 's'}. These quantities will be sent for delivery.` : 'These quantities will be sent for delivery.'"
         confirm-label="Yes, approve"
         tone="success"
         :busy="approve.processing"

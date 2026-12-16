@@ -6,6 +6,7 @@ import ReviewModal from '@/components/requests/ReviewModal.vue';
 import StatusBadge from '@/components/ui-kit/StatusBadge.vue';
 import TableCard from '@/components/ui-kit/TableCard.vue';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
+import { statusLabel } from '@/lib/format';
 import type { InventoryRequestRow, Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ClipboardCheck, Search } from 'lucide-vue-next';
@@ -32,7 +33,8 @@ function clear() {
 
 const tabs = [
     { key: 'pending', label: 'Pending' },
-    { key: 'approved', label: 'Approved' },
+    { key: 'approved', label: 'For Delivery' },
+    { key: 'received', label: 'Received' },
     { key: 'rejected', label: 'Rejected' },
     { key: 'all', label: 'All' },
 ];
@@ -44,7 +46,7 @@ const selected = ref<InventoryRequestRow | null>(null);
     <Head title="Approval" />
 
     <AuthenticatedLayout>
-        <PageHeader title="Approval" :subtitle="`${pendingCount} request${pendingCount === 1 ? '' : 's'} waiting for your review. Approved quantities are added to stock.`" />
+        <PageHeader title="Approval" :subtitle="`${pendingCount} request${pendingCount === 1 ? '' : 's'} waiting for your review. Stock is added when the delivery is received.`" />
 
         <div class="mb-4 flex flex-wrap gap-2" role="tablist">
             <Link
@@ -111,7 +113,7 @@ const selected = ref<InventoryRequestRow | null>(null);
                     </tr>
                 </tbody>
             </table>
-            <EmptyState v-else :title="`No ${props.status === 'all' ? '' : props.status + ' '}requests`" text="Requests will appear here as they are submitted." :icon="ClipboardCheck" />
+            <EmptyState v-else :title="`No ${props.status === 'all' ? '' : statusLabel(props.status).toLowerCase() + ' '}requests`" text="Requests will appear here as they are submitted." :icon="ClipboardCheck" />
             <template #footer>
                 <Pagination :links="requests.links" :from="requests.from" :to="requests.to" :total="requests.total" />
             </template>

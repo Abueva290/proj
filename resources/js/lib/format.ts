@@ -30,8 +30,13 @@ export function num(value: number | null | undefined): string {
     return numFormat.format(value ?? 0);
 }
 
-const MOVEMENTS = { stock_in: 'Stock In', stock_out: 'Stock Out', request_approval: 'Approved Request' };
+const MOVEMENTS = { stock_in: 'Stock In', stock_out: 'Stock Out', request_approval: 'Request Delivery' };
 
 export function movementLabel(type: keyof typeof MOVEMENTS): string {
     return MOVEMENTS[type];
+}
+
+/** An approved request waits for its delivery, so that is what its status says. */
+export function statusLabel(status: string): string {
+    return status === 'approved' ? 'For Delivery' : status.charAt(0).toUpperCase() + status.slice(1);
 }

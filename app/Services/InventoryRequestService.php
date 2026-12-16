@@ -85,16 +85,6 @@ class InventoryRequestService
                     throw ValidationException::withMessages(['items' => "{$item->name} is archived. Restore it first, or set its quantity to 0."]);
                 }
 
-                $item->increment('qty_on_hand', $quantity);
-
-                StockTransaction::create([
-                    'inventory_item_id' => $item->id,
-                    'user_id' => $reviewer->id,
-                    'type' => StockTransaction::REQUEST_APPROVAL,
-                    'quantity' => $quantity,
-                    'unit_price' => $item->unit_price > 0 ? $item->unit_price : null,
-                    'notes' => "Approved {$locked->request_code}",
-                ]);
             }
 
             $locked->update([
@@ -111,6 +101,43 @@ class InventoryRequestService
         });
 
         $this->notifications->requestDecided($locked->fresh(), $log);
+    }
+
+    /** The delivery arrived: this is the only step of a request that adds stock. */
+    public function receive(InventoryRequest $request, User $receiver): void
+    {
+        $locked = DB::transaction(function () use ($request, $receiver) {
+            $locked = InventoryRequest::whereKey($request->id)->lockForUpdate()->first();
+
+            if ($locked->status !== InventoryRequest::APPROVED) {
+                throw ValidationException::withMessages([
+                    'request' => $locked->status === InventoryRequest::RECEIVED
+                        ? "{$locked->request_code} has already been received."
+                        : "{$locked->request_code} is not approved for delivery.",
+                ]);
+            }
+
+            foreach ($locked->items()->where('quantity_approved', '>', 0)->get() as $line) {
+                $item = InventoryItem::whereKey($line->inventory_item_id)->lockForUpdate()->first();
+                $item->increment('qty_on_hand', $line->quantity_approved);
+
+                StockTransaction::create([
+                    'inventory_item_id' => $item->id,
+                    'user_id' => $receiver->id,
+                    'type' => StockTransaction::REQUEST_APPROVAL,
+                    'quantity' => $line->quantity_approved,
+                    'unit_price' => $item->unit_price > 0 ? $item->unit_price : null,
+                    'notes' => "Received {$locked->request_code}",
+                ]);
+            }
+
+            $locked->update(['status' => InventoryRequest::RECEIVED, 'received_by' => $receiver->id, 'received_at' => now()]);
+            $this->log($locked, InventoryRequest::APPROVED, InventoryRequest::RECEIVED, $receiver, null);
+
+            return $locked;
+        });
+
+        $this->notifications->requestReceived($locked->fresh(), $receiver);
     }
 
     public function reject(InventoryRequest $request, User $reviewer, string $reason): void
@@ -155,7 +182,7 @@ class InventoryRequestService
 
     private function ensureCanApprove(InventoryRequest $request): void
     {
-        if ($request->status === InventoryRequest::APPROVED) {
+        if ($request->isApproved()) {
             throw ValidationException::withMessages([
                 'request' => "{$request->request_code} has already been approved.",
             ]);

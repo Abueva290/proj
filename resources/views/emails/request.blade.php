@@ -33,9 +33,9 @@
 <p style="margin:0 0 18px;font-size:16px;line-height:1.55;color:#1e293b;">
 Hello {{ $name ?: ($observer ? 'Supervisor' : ($approved || $rejected ? $request->requester?->name : 'Controller')) }},
 @if($observer)
-<strong>{{ $request->requester?->name }}</strong> submitted inventory request <strong>{{ $request->request_code }}</strong>. It was {{ $approved ? 'approved' : 'rejected' }} by <strong>{{ $request->reviewer?->name ?? 'the Controller' }}</strong>.{{ $approved ? ' The requested quantities have been added to stock.' : '' }}
+<strong>{{ $request->requester?->name }}</strong> submitted inventory request <strong>{{ $request->request_code }}</strong>. It was {{ $approved ? 'approved' : 'rejected' }} by <strong>{{ $request->reviewer?->name ?? 'the Controller' }}</strong>.{{ $approved ? ' It is now for delivery.' : '' }}
 @elseif($approved)
-your inventory request <strong>{{ $request->request_code }}</strong> was approved by {{ $request->reviewer?->name ?? 'the Controller' }}. The requested quantities have been added to stock.
+your inventory request <strong>{{ $request->request_code }}</strong> was approved by {{ $request->reviewer?->name ?? 'the Controller' }}. It is now for delivery.
 @elseif($rejected)
 your inventory request <strong>{{ $request->request_code }}</strong> was reviewed by {{ $request->reviewer?->name ?? 'the Controller' }} and could not be approved.
 @else
@@ -77,11 +77,11 @@ your inventory request <strong>{{ $request->request_code }}</strong> was reviewe
 @endif
 <p style="margin:0 0 22px;font-size:15px;line-height:1.55;color:#1e293b;">
 @if($observer && $approved)
-<strong>Next step:</strong> no action is needed. The stock is already updated.
+<strong>Next step:</strong> wait for the delivery. Stock is added when Staff mark it as received.
 @elseif($observer)
 <strong>Next step:</strong> {{ $request->requester?->name ?? 'The requester' }} can open the request and use <em>Edit and resubmit</em> to send a corrected request.
 @elseif($approved)
-<strong>Next step:</strong> the stock is already updated. No further action is needed unless you want to place another request.
+<strong>Next step:</strong> wait for the delivery. Stock is added when Staff mark it as received.
 @elseif($rejected)
 <strong>Next step:</strong> open the request, review the reason, then choose <em>Edit and resubmit</em> to send a corrected request for approval.
 @else

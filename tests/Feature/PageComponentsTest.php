@@ -17,6 +17,7 @@ class PageComponentsTest extends TestCase
             'staff' => [
                 '/dashboard' => 'Dashboard/Staff',
                 '/encoding' => 'Requests/Encoding',
+                '/deliveries' => 'Deliveries/Index',
                 '/stock-in' => 'Stock/In',
                 '/stock-out' => 'Stock/Out',
             ],

@@ -93,7 +93,7 @@ class BranchTest extends TestCase
 
         $this->as('controller')->put("/inventory-records/{$pork->id}", $data)->assertSessionHasErrors('branch_id');
 
-        InventoryRequest::pending()->update(['status' => InventoryRequest::REJECTED]);
+        InventoryRequest::open()->update(['status' => InventoryRequest::REJECTED]);
         $this->as('controller')->put("/inventory-records/{$pork->id}", $data)->assertSessionHasNoErrors();
         $this->assertSame('Agdao', $pork->fresh()->branch->name);
     }

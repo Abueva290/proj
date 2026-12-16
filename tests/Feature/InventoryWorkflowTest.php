@@ -75,7 +75,7 @@ class InventoryWorkflowTest extends TestCase
             ->assertSessionHasErrors('items.0.quantity');
     }
 
-    public function test_approval_increases_stock_and_logs_transactions_once()
+    public function test_stock_increases_once_when_the_delivery_is_received()
     {
         $request = InventoryRequest::where('request_code', 'IR-2026-001')->first();
         $chicken = InventoryItem::where('name', 'Chicken Breast')->first();
@@ -83,10 +83,18 @@ class InventoryWorkflowTest extends TestCase
 
         $this->as('controller')->post("/approval/{$request->id}/approve")->assertSessionHasNoErrors();
 
+        // Approval only sends the request for delivery.
         $this->assertSame('approved', $request->fresh()->status);
+        $this->assertEquals(6, $chicken->fresh()->qty_on_hand);
+        $this->assertSame($logged, StockTransaction::where('type', 'request_approval')->count());
+
+        $this->as('staff')->post("/deliveries/{$request->id}/receive")->assertSessionHasNoErrors();
+
+        $this->assertSame('received', $request->fresh()->status);
         $this->assertEquals(16, $chicken->fresh()->qty_on_hand);
         $this->assertSame($logged + 3, StockTransaction::where('type', 'request_approval')->count());
 
+        $this->as('staff')->post("/deliveries/{$request->id}/receive")->assertSessionHasErrors('request');
         $this->as('controller')->post("/approval/{$request->id}/approve")->assertSessionHasErrors('request');
         $this->assertEquals(16, $chicken->fresh()->qty_on_hand);
     }
@@ -162,7 +170,7 @@ class InventoryWorkflowTest extends TestCase
             ->where('queue.0.request_code', 'IR-2026-001'));
     }
 
-    public function test_bulk_approve_updates_stock_and_skips_reviewed_requests()
+    public function test_bulk_approve_sends_for_delivery_and_skips_reviewed_requests()
     {
         $pending = InventoryRequest::where('status', 'pending')->pluck('id')->all();
         $already = InventoryRequest::where('request_code', 'IR-2026-002')->value('id');
@@ -174,7 +182,7 @@ class InventoryWorkflowTest extends TestCase
 
         $this->assertSame(0, InventoryRequest::where('status', 'pending')->count());
         $this->assertEquals(40, $rice->fresh()->qty_on_hand);
-        $this->assertSame($logged + 5, StockTransaction::where('type', 'request_approval')->count());
+        $this->assertSame($logged, StockTransaction::where('type', 'request_approval')->count());
     }
 
     public function test_bulk_reject_requires_reason_and_only_controllers_may_use_it()

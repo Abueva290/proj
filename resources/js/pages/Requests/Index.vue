@@ -51,7 +51,8 @@ function search() {
                         <select id="filter-status" v-model="filter.status" class="field-sm w-44">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
-                            <option value="approved">Approved</option>
+                            <option value="approved">For Delivery</option>
+                            <option value="received">Received</option>
                             <option value="rejected">Rejected</option>
                         </select>
                     </div>

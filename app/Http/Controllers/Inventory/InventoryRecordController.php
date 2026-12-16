@@ -89,9 +89,9 @@ class InventoryRecordController extends Controller
     {
         abort_if($inventoryItem->archived_at !== null, 404);
 
-        if ((int) $request->validated('branch_id') !== $inventoryItem->branch_id && ($pending = $this->pendingRequests($inventoryItem))) {
+        if ((int) $request->validated('branch_id') !== $inventoryItem->branch_id && ($open = $this->openRequests($inventoryItem))) {
             throw ValidationException::withMessages([
-                'branch_id' => "{$inventoryItem->name} is in a pending request ({$pending}). Approve or reject it before changing the branch.",
+                'branch_id' => "{$inventoryItem->name} is in an unfinished request ({$open}). It must be received or rejected before changing the branch.",
             ]);
         }
 
@@ -103,9 +103,9 @@ class InventoryRecordController extends Controller
     /** Hides the item from daily use. Nothing is deleted, so reports and past requests stay complete. */
     public function archive(InventoryItem $inventoryItem)
     {
-        if ($pending = $this->pendingRequests($inventoryItem)) {
+        if ($open = $this->openRequests($inventoryItem)) {
             throw ValidationException::withMessages([
-                'archive' => "{$inventoryItem->name} is in a pending request ({$pending}). Approve or reject it first.",
+                'archive' => "{$inventoryItem->name} is in an unfinished request ({$open}). It must be received or rejected first.",
             ]);
         }
 
@@ -123,9 +123,9 @@ class InventoryRecordController extends Controller
         return back()->with('success', "{$inventoryItem->name} restored.");
     }
 
-    private function pendingRequests(InventoryItem $item): string
+    private function openRequests(InventoryItem $item): string
     {
-        return InventoryRequest::pending()
+        return InventoryRequest::open()
             ->whereHas('items', fn ($q) => $q->where('inventory_item_id', $item->id))
             ->orderBy('id')->pluck('request_code')->implode(', ');
     }

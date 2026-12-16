@@ -13,7 +13,7 @@ defineProps<{ items: ItemOption[]; suppliers: SupplierOption[]; transactions: St
     <Head title="Stock In" />
 
     <AuthenticatedLayout>
-        <PageHeader title="Stock In" subtitle="Log deliveries and other stock received." />
+        <PageHeader title="Stock In" subtitle="Log stock bought without a request. For approved requests, use Deliveries instead so the stock is not counted twice." />
 
         <div class="grid items-start gap-6 xl:grid-cols-2">
             <StockForm mode="in" :items="items" :suppliers="suppliers" />

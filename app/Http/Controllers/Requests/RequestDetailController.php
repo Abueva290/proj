@@ -17,7 +17,7 @@ class RequestDetailController extends Controller
     {
         Gate::authorize('view', $inventoryRequest);
 
-        $inventoryRequest->load(['items.item.branch', 'requester', 'reviewer', 'statusLogs.user', 'resubmission', 'resubmittedFrom']);
+        $inventoryRequest->load(['items.item.branch', 'requester', 'reviewer', 'receiver', 'statusLogs.user', 'resubmission', 'resubmittedFrom']);
         $user = $request->user();
 
         $canResubmit = $inventoryRequest->status === InventoryRequest::REJECTED
@@ -48,6 +48,7 @@ class RequestDetailController extends Controller
                 'at' => $l->created_at?->toIso8601String(),
             ])->values(),
             'canReview' => $user->can('review', $inventoryRequest),
+            'canReceive' => $user->hasRole(User::ROLE_STAFF) && $inventoryRequest->status === InventoryRequest::APPROVED,
             'canResubmit' => $canResubmit,
             'resubmitAction' => $user->hasRole(User::ROLE_STAFF) ? '/encoding' : '/inventory-requests',
             'items' => $canResubmit ? InventoryItem::active()->orderBy('name')->get(['id', 'branch_id', 'name', 'unit']) : [],

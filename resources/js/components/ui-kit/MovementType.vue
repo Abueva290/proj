@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { movementLabel } from '@/lib/format';
 import type { StockMovement } from '@/types';
-import { ArrowDownToLine, ArrowUpFromLine, ClipboardCheck } from 'lucide-vue-next';
+import { ArrowDownToLine, ArrowUpFromLine, PackageCheck } from 'lucide-vue-next';
 
 // A movement type is a category, not a status, so it is plain text with an icon instead of a badge.
 defineProps<{ type: StockMovement['type'] }>();
 
-const icons = { stock_in: ArrowDownToLine, stock_out: ArrowUpFromLine, request_approval: ClipboardCheck };
+const icons = { stock_in: ArrowDownToLine, stock_out: ArrowUpFromLine, request_approval: PackageCheck };
 </script>
 
 <template>

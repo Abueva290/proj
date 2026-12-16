@@ -21,7 +21,7 @@ class ReportService
     public const MOVEMENT_LABELS = [
         StockTransaction::STOCK_IN => 'Stock In',
         StockTransaction::STOCK_OUT => 'Stock Out',
-        StockTransaction::REQUEST_APPROVAL => 'Approved Request',
+        StockTransaction::REQUEST_APPROVAL => 'Request Delivery',
     ];
 
     public function build(User $user, array $filters): array
@@ -104,7 +104,7 @@ class ReportService
             'kpis' => [
                 ['key' => '', 'label' => 'All Movements', 'value' => $all->count()],
                 $kpi(StockTransaction::STOCK_IN, 'Stock In Cost'),
-                $kpi(StockTransaction::REQUEST_APPROVAL, 'Approved Cost'),
+                $kpi(StockTransaction::REQUEST_APPROVAL, 'Delivered Cost'),
                 $kpi(StockTransaction::STOCK_OUT, 'Stock Out Cost'),
             ],
         ];
@@ -126,7 +126,7 @@ class ReportService
                 'requester' => $r->requester?->name,
                 'items_count' => $r->total_items_count,
                 'qty_requested' => $r->total_qty,
-                'qty_approved' => $r->status === InventoryRequest::APPROVED ? (float) $r->items->sum('quantity_approved') : null,
+                'qty_approved' => $r->isApproved() ? (float) $r->items->sum('quantity_approved') : null,
                 'status' => $r->status,
                 'reviewer' => $r->reviewer?->name,
                 'reviewed_at' => $r->reviewed_at?->toIso8601String(),
@@ -138,7 +138,8 @@ class ReportService
             'kpis' => [
                 ['key' => '', 'label' => 'All Requests', 'value' => $all->count()],
                 ['key' => 'pending', 'label' => 'Pending', 'value' => $all->where('status', InventoryRequest::PENDING)->count()],
-                ['key' => 'approved', 'label' => 'Approved', 'value' => $all->where('status', InventoryRequest::APPROVED)->count()],
+                ['key' => 'approved', 'label' => 'For Delivery', 'value' => $all->where('status', InventoryRequest::APPROVED)->count()],
+                ['key' => 'received', 'label' => 'Received', 'value' => $all->where('status', InventoryRequest::RECEIVED)->count()],
                 ['key' => 'rejected', 'label' => 'Rejected', 'value' => $all->where('status', InventoryRequest::REJECTED)->count()],
             ],
         ];

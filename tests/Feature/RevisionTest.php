@@ -67,6 +67,7 @@ class RevisionTest extends TestCase
             ['id' => $lines['Pork']->id, 'quantity' => 0],
             ['id' => $lines['Fresh Tomatoes']->id, 'quantity' => 6],
         ]])->assertSessionHasNoErrors();
+        $this->as('staff')->post("/deliveries/{$request->id}/receive")->assertSessionHasNoErrors();
 
         $this->assertEquals(11, $this->item('Chicken Breast')->qty_on_hand);
         $this->assertEquals(3, $this->item('Pork')->qty_on_hand);
@@ -75,7 +76,7 @@ class RevisionTest extends TestCase
         $this->assertEquals(5, $lines['Chicken Breast']->fresh()->quantity_approved);
         $this->assertEquals(10, $lines['Chicken Breast']->fresh()->quantity_requested);
 
-        $note = $request->statusLogs()->get()->last()->remarks;
+        $note = $request->statusLogs()->where('to_status', 'approved')->value('remarks');
         $this->assertStringContainsString('Chicken Breast 10 to 5 kg', $note);
         $this->assertStringContainsString('Freezer is almost full', $note);
         $this->assertStringContainsString('adjusted quantities', UserNotification::where('type', 'request_approved')->first()->message);
@@ -102,8 +103,8 @@ class RevisionTest extends TestCase
     {
         $this->as('controller')->post('/approval/'.InventoryRequest::where('request_code', 'IR-2026-001')->value('id').'/approve');
 
-        $this->as('controller')->get('/dashboard')->assertInertia(fn ($p) => $p->where('stats.approved_today', 1)->where('stats.pending', 1));
-        $this->as('controller')->get('/approval?status=approved&reviewed=today')->assertInertia(fn ($p) => $p->has('requests.data', 1));
+        $this->as('controller')->get('/dashboard')->assertInertia(fn ($p) => $p->where('stats.for_delivery', 2)->where('stats.pending', 1));
+        $this->as('controller')->get('/approval?status=approved')->assertInertia(fn ($p) => $p->has('requests.data', 2));
         $this->as('controller')->get('/approval?status=pending')->assertInertia(fn ($p) => $p->has('requests.data', 1));
 
         foreach (['low' => [0, '>'], 'out' => [0, '<='], 'restock' => null, 'in' => null] as $status => $_) {
@@ -122,7 +123,7 @@ class RevisionTest extends TestCase
         $this->as('controller')->get('/reports')->assertInertia(fn ($p) => $p->has('rows', 8)->where('kpis.3.value', 7786));
         $this->as('controller')->get('/reports?type=stock&location=Freezer 1')->assertInertia(fn ($p) => $p->has('rows', 2));
         $this->as('controller')->get('/reports?type=movement&movement=stock_in&from=2020-01-01')->assertInertia(fn ($p) => $p->has('rows', 1)->where('kpis.1.value', 576));
-        $this->as('controller')->get('/reports?type=requests&status=approved&from=2026-01-01&to=2026-12-31')->assertInertia(fn ($p) => $p->has('rows', 2)->where('rows.0.qty_approved', 35));
+        $this->as('controller')->get('/reports?type=requests&status=received&from=2026-01-01&to=2026-12-31')->assertInertia(fn ($p) => $p->has('rows', 1)->where('rows.0.qty_approved', 35));
         $this->as('controller')->get('/reports?type=movement&from=2026-05-02&to=2026-05-01')->assertSessionHasErrors('to');
     }
 
@@ -130,7 +131,7 @@ class RevisionTest extends TestCase
     {
         $checks = [
             ['type=stock&level=low', 1], ['type=stock&level=out', 2],
-            ['type=requests&status=pending', 1], ['type=requests&status=approved', 2], ['type=requests&status=rejected', 3],
+            ['type=requests&status=pending', 1], ['type=requests&status=approved', 2], ['type=requests&status=received', 3], ['type=requests&status=rejected', 4],
         ];
         foreach ($checks as [$query, $card]) {
             $this->as('controller')->get("/reports?{$query}")->assertInertia(fn ($p) => $p->where("kpis.{$card}.value", fn ($v) => $v === count($p->toArray()['props']['rows']) && $v > 0));
@@ -186,7 +187,7 @@ class RevisionTest extends TestCase
     public function test_items_in_a_pending_request_cannot_be_archived()
     {
         $pork = $this->item('Pork');
-        $this->as('controller')->post("/inventory-records/{$pork->id}/archive")->assertSessionHasErrors(['archive' => 'Pork is in a pending request (IR-2026-001). Approve or reject it first.']);
+        $this->as('controller')->post("/inventory-records/{$pork->id}/archive")->assertSessionHasErrors(['archive' => 'Pork is in an unfinished request (IR-2026-001, IR-2026-005). It must be received or rejected first.']);
         $this->assertNull($pork->fresh()->archived_at);
     }
 

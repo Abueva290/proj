@@ -44,7 +44,7 @@ class ReportController extends Controller
             'level' => ['nullable', Rule::in(array_keys(ReportService::LEVELS))],
             'supplier' => ['nullable', 'integer'],
             'movement' => ['nullable', Rule::in(array_keys(ReportService::MOVEMENT_LABELS))],
-            'status' => ['nullable', 'in:pending,approved,rejected'],
+            'status' => ['nullable', 'in:pending,approved,received,rejected'],
         ], ['to.after_or_equal' => 'The end date must be on or after the start date.']);
 
         $today = LocalDate::today();

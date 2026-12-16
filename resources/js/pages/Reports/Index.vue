@@ -8,11 +8,11 @@ import StatCard from '@/components/ui-kit/StatCard.vue';
 import StatusBadge from '@/components/ui-kit/StatusBadge.vue';
 import TableCard from '@/components/ui-kit/TableCard.vue';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
-import { movementLabel, num, peso, shortDateTime } from '@/lib/format';
+import { movementLabel, num, peso, shortDateTime, statusLabel } from '@/lib/format';
 import type { PdfColumn, ReportPdf } from '@/lib/reportPdf';
 import type { RequestStatus, SharedData, StockMovement } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { AlertTriangle, ArrowDownToLine, ArrowRightLeft, ArrowUpFromLine, Boxes, CheckCircle2, ClipboardCheck, ClipboardList, Clock, Coins, Download, FileBarChart, LoaderCircle, PackageX, Printer, XCircle } from 'lucide-vue-next';
+import { AlertTriangle, ArrowDownToLine, ArrowRightLeft, ArrowUpFromLine, Boxes, CheckCircle2, ClipboardCheck, ClipboardList, Clock, Coins, Download, FileBarChart, LoaderCircle, PackageX, Printer, Truck, XCircle } from 'lucide-vue-next';
 import { computed, reactive, ref } from 'vue';
 
 type ReportType = 'stock' | 'movement' | 'requests';
@@ -72,6 +72,7 @@ const looks = {
     requests: [
         { icon: ClipboardList, tone: 'sky', hint: 'In this period' },
         { icon: Clock, tone: 'amber', hint: 'Awaiting review' },
+        { icon: Truck, tone: 'sky', hint: 'On the way' },
         { icon: CheckCircle2, tone: 'emerald', hint: 'Added to stock' },
         { icon: XCircle, tone: 'rose', hint: 'Not added to stock' },
     ],
@@ -101,7 +102,6 @@ const heading = computed(() => {
     return `${props.business} - ${name ? `${name} Branch` : 'All Branches'}`;
 });
 
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // The filters already applied, in words, so a printed copy says what it covers.
 const filterNotes = computed(() => {
@@ -116,7 +116,7 @@ const filterNotes = computed(() => {
             !!f.movement && `Type: ${movementLabel(f.movement as StockMovement['type'])}`,
             !!f.supplier && `Supplier: ${props.suppliers.find((s) => String(s.id) === String(f.supplier))?.name ?? 'Unknown'}`,
         ],
-        requests: [!!f.status && `Status: ${capital(f.status)}`],
+        requests: [!!f.status && `Status: ${statusLabel(f.status)}`],
     };
     return notes[type.value].filter((n): n is string => !!n);
 });
@@ -143,7 +143,7 @@ function pdfTable(): { columns: PdfColumn[]; rows: string[][]; total?: ReportPdf
     }
     return {
         columns: [{ header: 'Request' }, { header: 'Branch' }, { header: 'Date' }, { header: 'Requested by' }, { header: 'Status', status: true }, { header: 'Reviewed by' }, right('Items'), right('Qty requested'), right('Qty approved')],
-        rows: requestRows.value.map((r) => [r.request_code, r.branch, shortDateTime(r.at), r.requester ?? '—', capital(r.status), r.reviewer ?? '—', String(r.items_count), num(r.qty_requested), r.qty_approved === null ? '—' : num(r.qty_approved)]),
+        rows: requestRows.value.map((r) => [r.request_code, r.branch, shortDateTime(r.at), r.requester ?? '—', statusLabel(r.status), r.reviewer ?? '—', String(r.items_count), num(r.qty_requested), r.qty_approved === null ? '—' : num(r.qty_approved)]),
     };
 }
 
@@ -214,7 +214,7 @@ const errors = computed(() => page.props.errors);
             >{{ t.label }}</Link>
         </nav>
 
-        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 print:mb-4 print:grid-cols-4 print:gap-2">
+        <div :class="['mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 print:mb-4 print:gap-2', cards.length > 4 ? 'lg:grid-cols-5 print:grid-cols-5' : 'lg:grid-cols-4 print:grid-cols-4']">
             <StatCard v-for="c in cards" :key="c.label" v-bind="c" class="print:!p-3" />
         </div>
 
@@ -272,7 +272,7 @@ const errors = computed(() => page.props.errors);
                                 <option value="">All types</option>
                                 <option value="stock_in">Stock In</option>
                                 <option value="stock_out">Stock Out</option>
-                                <option value="request_approval">Approved Request</option>
+                                <option value="request_approval">Request Delivery</option>
                             </select>
                         </div>
                         <div v-else>
@@ -280,7 +280,8 @@ const errors = computed(() => page.props.errors);
                             <select id="r-status" v-model="filter.status" class="field-sm w-48">
                                 <option value="">All statuses</option>
                                 <option value="pending">Pending</option>
-                                <option value="approved">Approved</option>
+                                <option value="approved">For Delivery</option>
+                                <option value="received">Received</option>
                                 <option value="rejected">Rejected</option>
                             </select>
                         </div>

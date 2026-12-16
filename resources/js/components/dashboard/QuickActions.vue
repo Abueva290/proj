@@ -16,7 +16,7 @@ defineEmits<{ (e: 'new-entry'): void }>();
             </button>
             <Link href="/stock-in" class="card flex items-center gap-4 p-4 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-light">
                 <span class="grid h-11 w-11 place-items-center rounded-lg bg-emerald-100 text-emerald-800"><ArrowDownToLine class="h-5 w-5" aria-hidden="true" /></span>
-                <span><span class="block font-semibold text-slate-900">Stock In</span><span class="block text-xs text-slate-600">Log a delivery</span></span>
+                <span><span class="block font-semibold text-slate-900">Stock In</span><span class="block text-xs text-slate-600">Bought without a request</span></span>
             </Link>
             <Link href="/stock-out" class="card flex items-center gap-4 p-4 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-light">
                 <span class="grid h-11 w-11 place-items-center rounded-lg bg-orange-100 text-orange-800"><ArrowUpFromLine class="h-5 w-5" aria-hidden="true" /></span>

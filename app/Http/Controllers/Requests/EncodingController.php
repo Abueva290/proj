@@ -15,7 +15,7 @@ class EncodingController extends Controller
 {
     public function index(Request $request): Response
     {
-        $status = $request->validate(['status' => ['nullable', 'in:pending,approved,rejected']])['status'] ?? '';
+        $status = $request->validate(['status' => ['nullable', 'in:pending,approved,received,rejected']])['status'] ?? '';
 
         return Inertia::render('Requests/Encoding', [
             'items' => InventoryItem::active()->orderBy('name')->get(['id', 'branch_id', 'name', 'unit', 'qty_on_hand']),

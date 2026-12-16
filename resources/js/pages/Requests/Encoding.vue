@@ -38,7 +38,8 @@ const selected = ref<InventoryRequestRow | null>(null);
                     <select id="encoded-status" class="field-sm" :value="status" @change="filterStatus">
                         <option value="">All statuses</option>
                         <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
+                        <option value="approved">For Delivery</option>
+                        <option value="received">Received</option>
                         <option value="rejected">Rejected</option>
                     </select>
                 </template>

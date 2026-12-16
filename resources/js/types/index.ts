@@ -11,7 +11,7 @@ export interface User {
 
 export interface NotificationItem {
     id: number;
-    type: 'request_submitted' | 'request_approved' | 'request_rejected';
+    type: 'request_submitted' | 'request_approved' | 'request_rejected' | 'request_for_delivery' | 'request_received';
     title: string;
     message: string;
     request_id: number | null;
@@ -30,7 +30,7 @@ export interface SharedData {
     [key: string]: unknown;
 }
 
-export type RequestStatus = 'pending' | 'approved' | 'rejected';
+export type RequestStatus = 'pending' | 'approved' | 'received' | 'rejected';
 
 export interface RequestLine {
     id: number;
@@ -55,6 +55,9 @@ export interface InventoryRequestRow {
     controller_remarks?: string | null;
     requester: string | null;
     reviewed_at: string | null;
+    approved_at: string | null;
+    received_at: string | null;
+    receiver: string | null;
     items: RequestLine[];
 }
 

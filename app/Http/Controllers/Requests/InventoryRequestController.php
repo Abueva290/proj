@@ -17,7 +17,7 @@ class InventoryRequestController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', 'in:pending,approved,rejected'],
+            'status' => ['nullable', 'in:pending,approved,received,rejected'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
         ]);

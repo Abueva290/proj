@@ -2,6 +2,7 @@
 import PageHeader from '@/components/layout/PageHeader.vue';
 import RequestForm from '@/components/forms/RequestForm.vue';
 import DecisionPanel from '@/components/requests/DecisionPanel.vue';
+import ReceiveButton from '@/components/requests/ReceiveButton.vue';
 import RequestItemsTable from '@/components/requests/RequestItemsTable.vue';
 import RequestTimeline from '@/components/requests/RequestTimeline.vue';
 import Modal from '@/components/ui-kit/Modal.vue';
@@ -26,6 +27,7 @@ const props = defineProps<{
     branch: string;
     timeline: TimelineEntry[];
     canReview: boolean;
+    canReceive: boolean;
     canResubmit: boolean;
     resubmitAction: string;
     items: ItemOption[];
@@ -47,6 +49,7 @@ const blocked = computed(() => (props.request.resubmission ? `This request was r
 
         <PageHeader :title="request.request_code" :subtitle="`Inventory restock request · ${branch}`">
             <StatusBadge :status="request.status" />
+            <ReceiveButton v-if="canReceive" :request="request" />
             <button v-if="canResubmit" class="btn btn-primary" @click="resubmitting = true"><RotateCcw class="h-4 w-4" aria-hidden="true" /> Edit and resubmit</button>
         </PageHeader>
 
@@ -74,14 +77,15 @@ const blocked = computed(() => (props.request.resubmission ? `This request was r
                         <div><dt class="text-sm text-slate-600">Branch</dt><dd class="font-semibold text-slate-900">{{ branch }}</dd></div>
                         <div><dt class="text-sm text-slate-600">Submitted</dt><dd class="font-semibold text-slate-900">{{ shortDateTime(request.created_at) }}</dd></div>
                         <div><dt class="text-sm text-slate-600">Reviewed</dt><dd class="font-semibold text-slate-900">{{ request.reviewed_at ? `${shortDateTime(request.reviewed_at)} by ${request.reviewer ?? 'Controller'}` : 'Not reviewed yet' }}</dd></div>
+                        <div v-if="request.approved_at"><dt class="text-sm text-slate-600">Received</dt><dd class="font-semibold text-slate-900">{{ request.received_at ? `${shortDateTime(request.received_at)}${request.receiver ? ` by ${request.receiver}` : ''}` : 'Not received yet' }}</dd></div>
                     </dl>
                     <p v-if="request.notes" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-800"><b>Notes:</b> {{ request.notes }}</p>
-                    <p v-if="request.status === 'approved' && remarks" class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-emerald-900"><b>Controller remarks:</b> {{ remarks }}</p>
+                    <p v-if="(request.status === 'approved' || request.status === 'received') && remarks" class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-emerald-900"><b>Controller remarks:</b> {{ remarks }}</p>
 
                     <RequestItemsTable class="mt-5" :request="request" />
                 </section>
 
-                <DecisionPanel v-if="canReview && request.status !== 'approved'" :request="request" :blocked-reason="blocked" />
+                <DecisionPanel v-if="canReview && !request.approved_at" :request="request" :blocked-reason="blocked" />
             </div>
 
             <section class="card h-fit p-5">

@@ -4,7 +4,7 @@ import type { InventoryRequestRow } from '@/types';
 import { computed } from 'vue';
 
 const props = defineProps<{ request: InventoryRequestRow }>();
-const approved = computed(() => props.request.status === 'approved');
+const approved = computed(() => ['approved', 'received'].includes(props.request.status));
 const adjusted = (l: InventoryRequestRow['items'][number]) => l.quantity_approved !== null && l.quantity_approved !== l.quantity;
 </script>
 

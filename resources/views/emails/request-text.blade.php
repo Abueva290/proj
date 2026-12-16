@@ -9,9 +9,9 @@ LEMONGRASS BUFFET - {{ $approved ? 'REQUEST APPROVED' : ($rejected ? 'REQUEST RE
 Hello {{ $name ?: ($observer ? 'Supervisor' : ($approved || $rejected ? $request->requester?->name : 'Controller')) }},
 
 @if($observer)
-{{ $request->requester?->name }} submitted inventory request {{ $request->request_code }}. It was {{ $approved ? 'approved' : 'rejected' }} by {{ $request->reviewer?->name ?? 'the Controller' }}.{{ $approved ? ' The stock has been updated.' : '' }}
+{{ $request->requester?->name }} submitted inventory request {{ $request->request_code }}. It was {{ $approved ? 'approved' : 'rejected' }} by {{ $request->reviewer?->name ?? 'the Controller' }}.{{ $approved ? ' It is now for delivery.' : '' }}
 @elseif($approved)
-Your inventory request {{ $request->request_code }} was approved by {{ $request->reviewer?->name ?? 'the Controller' }}. The stock has been updated.
+Your inventory request {{ $request->request_code }} was approved by {{ $request->reviewer?->name ?? 'the Controller' }}. It is now for delivery.
 @elseif($rejected)
 Your inventory request {{ $request->request_code }} was rejected by {{ $request->reviewer?->name ?? 'the Controller' }}.
 @else
@@ -40,11 +40,11 @@ Items:
 @endif
 
 @if($observer && $approved)
-Next step: none required. The stock is already updated.
+Next step: wait for the delivery. Stock is added when Staff mark it as received.
 @elseif($observer)
 Next step: {{ $request->requester?->name ?? 'The requester' }} can open the request and choose "Edit and resubmit" to send a corrected request.
 @elseif($approved)
-Next step: none required. The stock is already updated.
+Next step: wait for the delivery. Stock is added when Staff mark it as received.
 @elseif($rejected)
 Next step: open the request and choose "Edit and resubmit" to send a corrected request.
 @else

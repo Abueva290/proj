@@ -51,8 +51,9 @@ mysqldump -uroot --skip-extended-insert --add-drop-table lemongrass_ims > databa
 
 ## Prices, locations, adjusted approvals and reports
 
-- **Stock In** asks for the price per unit. The total cost is computed, and the latest price becomes the item's current unit price. Approved requests and Stock Out entries are valued at that current price.
+- **Stock In** asks for the price per unit. The total cost is computed, and the latest price becomes the item's current unit price. Received requests and Stock Out entries are valued at that current price.
 - **Storage location** is set per item in **Inventory Records** and shown on the stock, request and report pages.
+- **Deliveries**: an approved request becomes **For Delivery**. Stock does not change yet. When the items arrive, Staff open **Deliveries** and click **Mark as received**; the approved quantities are then added to stock and the person and time are recorded. Requests approved before this feature are already counted in stock, so they are shown as received.
 - **Adjusting an approval**: the Controller can change the quantity of each item before approving (0 leaves an item out). The requested and approved quantities are both kept, and the change is written in the timeline, notification and email.
 - **Reports** (Supervisor and Controller): Stock on Hand, Stock Movement and Requests, with filters, clickable KPIs, Print and PDF export. Supervisors only see their own requests in the Requests report.
 - **Dashboard charts** (Supervisor and Controller): Stock In vs Stock Out for the last 7 or 30 days, and Stock Value by Category. Entries without a price are not counted.
@@ -89,6 +90,8 @@ Who gets notified:
 | --- | --- |
 | Request submitted (request form or Staff **Encoding** page) | Every Controller, plus any `CONTROLLER_NOTIFY_EMAILS` address that is not already a Controller's email |
 | Request approved | The person who submitted it, and every Branch Supervisor (subject "Request IR-2026-001 approved", with who submitted and who decided, plus the Controller's remarks) |
+| Request approved (bell only) | Every Staff account, so they can expect the delivery |
+| Delivery received (bell only) | The person who submitted the request and every Controller |
 | Request rejected | The person who submitted it, and every Branch Supervisor (subject "Request IR-2026-001 rejected", with the rejection reason) |
 
 - A Supervisor who submitted the request gets only one bell notification and one email for the decision.

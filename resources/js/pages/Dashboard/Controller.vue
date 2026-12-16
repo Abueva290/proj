@@ -9,12 +9,12 @@ import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 import { daysSince, firstName } from '@/lib/format';
 import type { DashboardCharts, InventoryRequestRow, SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { AlertTriangle, CheckCircle2, Clock, XCircle } from 'lucide-vue-next';
+import { AlertTriangle, Clock, Truck, XCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 defineProps<{
     charts: DashboardCharts;
-    stats: { pending: number; oldest_pending_date: string | null; approved_today: number; rejected: number; low_stock: number };
+    stats: { pending: number; oldest_pending_date: string | null; for_delivery: number; rejected: number; low_stock: number };
     queue: InventoryRequestRow[];
     lowStock: { id: number; name: string; branch: string | null; location: string | null; qty_on_hand: number; unit: string; status: string }[];
 }>();
@@ -33,7 +33,7 @@ const user = computed(() => usePage<SharedData>().props.auth.user);
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Pending Approvals" :value="stats.pending" :icon="Clock" tone="amber" highlight :hint="stats.oldest_pending_date ? `Oldest waiting ${daysSince(stats.oldest_pending_date)}d` : 'Queue is empty'" href="/approval?status=pending" />
-            <StatCard label="Approved Today" :value="stats.approved_today" :icon="CheckCircle2" tone="emerald" hint="Stock updated" href="/approval?status=approved&reviewed=today" />
+            <StatCard label="For Delivery" :value="stats.for_delivery" :icon="Truck" tone="emerald" hint="Approved, not yet received" href="/approval?status=approved" />
             <StatCard label="Rejected" :value="stats.rejected" :icon="XCircle" tone="rose" hint="Last 30 days" href="/approval?status=rejected&reviewed=30d" />
             <StatCard label="Needs Restocking" :value="stats.low_stock" :icon="AlertTriangle" tone="orange" :highlight="stats.low_stock > 0" hint="Low or out of stock" href="/inventory-records?status=restock" />
         </div>

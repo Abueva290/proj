@@ -1,16 +1,19 @@
 <script setup lang="ts">
+import { statusLabel } from '@/lib/format';
 import { computed } from 'vue';
 
 // Badges are only for the current status of a record: a request, an item's stock level or an email.
 const props = defineProps<{ status: string }>();
 
+const BLUE = 'bg-sky-100 text-sky-900';
 const GREEN = 'bg-emerald-100 text-emerald-800';
 const AMBER = 'bg-amber-100 text-amber-900';
 const RED = 'bg-red-100 text-red-800';
 
 const styles: Record<string, string> = {
     pending: AMBER,
-    approved: GREEN,
+    approved: BLUE,
+    received: GREEN,
     rejected: RED,
     'in stock': GREEN,
     'low stock': AMBER,
@@ -21,7 +24,7 @@ const styles: Record<string, string> = {
 };
 
 const style = computed(() => styles[props.status.toLowerCase()] ?? 'bg-slate-100 text-slate-800');
-const label = computed(() => props.status.charAt(0).toUpperCase() + props.status.slice(1));
+const label = computed(() => statusLabel(props.status));
 </script>
 
 <template>

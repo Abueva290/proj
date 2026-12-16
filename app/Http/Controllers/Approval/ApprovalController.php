@@ -18,7 +18,7 @@ class ApprovalController extends Controller
     public function index(Request $request): Response
     {
         $status = $request->query('status', 'pending');
-        abort_unless(in_array($status, ['pending', 'approved', 'rejected', 'all'], true), 404);
+        abort_unless(in_array($status, ['pending', 'approved', 'received', 'rejected', 'all'], true), 404);
 
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -68,7 +68,7 @@ class ApprovalController extends Controller
         $quantities = collect($data['items'] ?? [])->mapWithKeys(fn ($l) => [$l['id'] => (float) $l['quantity']])->all();
         $service->approve($inventoryRequest, $request->user(), $data['remarks'] ?? null, $quantities);
 
-        return back()->with('success', "{$inventoryRequest->request_code} approved. Stock has been updated and the requester and supervisors were notified.");
+        return back()->with('success', "{$inventoryRequest->request_code} approved and now for delivery. The requester and supervisors were notified.");
     }
 
     public function reject(InventoryRequest $inventoryRequest, InventoryRequestService $service, Request $request)

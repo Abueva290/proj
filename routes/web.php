@@ -6,6 +6,7 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Inventory\InventoryRecordController;
 use App\Http\Controllers\Inventory\StockController;
 use App\Http\Controllers\Inventory\CategoryController;
+use App\Http\Controllers\Inventory\DeliveryController;
 use App\Http\Controllers\Inventory\SupplierController;
 use App\Http\Controllers\Requests\EncodingController;
 use App\Http\Controllers\Notifications\NotificationController;
@@ -43,6 +44,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:staff')->group(function () {
         Route::get('encoding', [EncodingController::class, 'index'])->name('encoding.index');
         Route::post('encoding', [EncodingController::class, 'store'])->name('encoding.store');
+
+        Route::get('deliveries', [DeliveryController::class, 'index'])->name('deliveries.index');
+        Route::post('deliveries/{inventoryRequest}/receive', [DeliveryController::class, 'receive'])->name('deliveries.receive');
 
         Route::get('stock-in', [StockController::class, 'stockInIndex'])->name('stock-in.index');
         Route::post('stock-in', [StockController::class, 'stockIn'])->name('stock-in.store');

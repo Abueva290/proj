@@ -11,11 +11,11 @@ import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 import { firstName } from '@/lib/format';
 import type { InventoryRequestRow, ItemOption, SharedData, StockMovement } from '@/types';
 import { Head, usePage } from '@inertiajs/vue3';
-import { CheckCircle2, Clock, FileText, XCircle } from 'lucide-vue-next';
+import { Clock, FileText, Truck, XCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 defineProps<{
-    stats: { submitted: number; this_week: number; pending: number; approved: number; rejected: number };
+    stats: { submitted: number; this_week: number; pending: number; for_delivery: number; rejected: number };
     recent: InventoryRequestRow[];
     activity: StockMovement[];
     items: ItemOption[];
@@ -36,7 +36,7 @@ const selected = ref<InventoryRequestRow | null>(null);
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label="Total Submitted" :value="stats.submitted" :icon="FileText" tone="sky" :hint="`${stats.this_week} this week`" href="/encoding#encoded" />
             <StatCard label="Pending Review" :value="stats.pending" :icon="Clock" tone="amber" :highlight="stats.pending > 0" hint="Awaiting review" href="/encoding?status=pending#encoded" />
-            <StatCard label="Approved" :value="stats.approved" :icon="CheckCircle2" tone="emerald" hint="Stock updated" href="/encoding?status=approved#encoded" />
+            <StatCard label="For Delivery" :value="stats.for_delivery" :icon="Truck" tone="emerald" :hint="stats.for_delivery ? 'Receive when it arrives' : 'Nothing on the way'" href="/deliveries" />
             <StatCard label="Rejected" :value="stats.rejected" :icon="XCircle" tone="rose" :highlight="stats.rejected > 0" :hint="stats.rejected ? 'Review and resubmit' : 'Nothing to fix'" href="/encoding?status=rejected#encoded" />
         </div>
 

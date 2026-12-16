@@ -9,6 +9,8 @@ class UserNotification extends Model
     public const SUBMITTED = 'request_submitted';
     public const APPROVED = 'request_approved';
     public const REJECTED = 'request_rejected';
+    public const FOR_DELIVERY = 'request_for_delivery';
+    public const RECEIVED = 'request_received';
 
     protected $fillable = ['user_id', 'inventory_request_id', 'type', 'title', 'message', 'dedupe_key', 'read_at'];
 

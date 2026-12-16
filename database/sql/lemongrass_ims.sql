@@ -28,9 +28,9 @@ CREATE TABLE `branches` (
 
 LOCK TABLES `branches` WRITE;
 /*!40000 ALTER TABLE `branches` DISABLE KEYS */;
-INSERT INTO `branches` VALUES (1,'Agdao','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `branches` VALUES (2,'Matina','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `branches` VALUES (3,'Quirino','2026-12-15 10:45:24','2026-12-15 10:45:24');
+INSERT INTO `branches` VALUES (1,'Agdao','2026-12-16 08:48:55','2026-12-16 08:48:55');
+INSERT INTO `branches` VALUES (2,'Matina','2026-12-16 08:48:55','2026-12-16 08:48:55');
+INSERT INTO `branches` VALUES (3,'Quirino','2026-12-16 08:48:55','2026-12-16 08:48:55');
 /*!40000 ALTER TABLE `branches` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `cache`;
@@ -78,13 +78,13 @@ CREATE TABLE `categories` (
 
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
-INSERT INTO `categories` VALUES (1,'Meat','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `categories` VALUES (2,'Seafood','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `categories` VALUES (3,'Beverages','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `categories` VALUES (4,'Dry Goods','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `categories` VALUES (5,'Poultry','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `categories` VALUES (6,'Condiments','2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `categories` VALUES (7,'Produce','2026-12-15 10:45:24','2026-12-15 10:45:24');
+INSERT INTO `categories` VALUES (1,'Meat','2026-12-16 08:48:55','2026-12-16 08:48:55');
+INSERT INTO `categories` VALUES (2,'Seafood','2026-12-16 08:48:55','2026-12-16 08:48:55');
+INSERT INTO `categories` VALUES (3,'Beverages','2026-12-16 08:48:55','2026-12-16 08:48:55');
+INSERT INTO `categories` VALUES (4,'Dry Goods','2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `categories` VALUES (5,'Poultry','2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `categories` VALUES (6,'Condiments','2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `categories` VALUES (7,'Produce','2026-12-16 08:48:56','2026-12-16 08:48:56');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `email_logs`;
@@ -165,14 +165,14 @@ CREATE TABLE `inventory_items` (
 
 LOCK TABLES `inventory_items` WRITE;
 /*!40000 ALTER TABLE `inventory_items` DISABLE KEYS */;
-INSERT INTO `inventory_items` VALUES (1,'Jasmine Rice',4,1,'Dry Storage - Shelf A',40.00,'kg',52.00,15.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_items` VALUES (2,'Chicken Breast',5,3,'Freezer 1',6.00,'kg',210.00,10.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_items` VALUES (3,'Pork',1,3,'Freezer 1',3.00,'kg',320.00,8.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_items` VALUES (4,'Cooking Oil',6,1,'Dry Storage - Shelf B',18.00,'L',95.00,8.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_items` VALUES (5,'Fresh Lemongrass',7,2,'Chiller 1',0.00,'kg',80.00,5.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_items` VALUES (6,'Fresh Tomatoes',7,3,'Chiller 1',4.00,'kg',90.00,6.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_items` VALUES (7,'Lettuce',7,2,'Chiller 1',2.00,'kg',180.00,5.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_items` VALUES (8,'Coconut Milk',6,1,'Dry Storage - Shelf B',22.00,'cans',48.00,10.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
+INSERT INTO `inventory_items` VALUES (1,'Jasmine Rice',4,1,'Dry Storage - Shelf A',40.00,'kg',52.00,15.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_items` VALUES (2,'Chicken Breast',5,3,'Freezer 1',6.00,'kg',210.00,10.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_items` VALUES (3,'Pork',1,3,'Freezer 1',3.00,'kg',320.00,8.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_items` VALUES (4,'Cooking Oil',6,1,'Dry Storage - Shelf B',18.00,'L',95.00,8.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_items` VALUES (5,'Fresh Lemongrass',7,2,'Chiller 1',0.00,'kg',80.00,5.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_items` VALUES (6,'Fresh Tomatoes',7,3,'Chiller 1',4.00,'kg',90.00,6.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_items` VALUES (7,'Lettuce',7,2,'Chiller 1',2.00,'kg',180.00,5.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_items` VALUES (8,'Coconut Milk',6,1,'Dry Storage - Shelf B',22.00,'cans',48.00,10.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
 /*!40000 ALTER TABLE `inventory_items` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `inventory_request_items`;
@@ -196,18 +196,18 @@ CREATE TABLE `inventory_request_items` (
 
 LOCK TABLES `inventory_request_items` WRITE;
 /*!40000 ALTER TABLE `inventory_request_items` DISABLE KEYS */;
-INSERT INTO `inventory_request_items` VALUES (1,1,2,10.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (2,1,3,8.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (3,1,6,6.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (4,2,1,25.00,25.00,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (5,2,4,10.00,10.00,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (6,3,7,6.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (7,3,5,8.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (8,4,8,30.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (9,4,4,20.00,NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (10,5,2,15.00,15.00,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (11,5,6,10.00,10.00,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `inventory_request_items` VALUES (12,5,3,12.00,12.00,'2026-12-15 10:45:24','2026-12-15 10:45:24');
+INSERT INTO `inventory_request_items` VALUES (1,1,2,10.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (2,1,3,8.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (3,1,6,6.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (4,2,1,25.00,25.00,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (5,2,4,10.00,10.00,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (6,3,7,6.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (7,3,5,8.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (8,4,8,30.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (9,4,4,20.00,NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (10,5,2,15.00,15.00,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (11,5,6,10.00,10.00,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `inventory_request_items` VALUES (12,5,3,12.00,12.00,'2026-12-16 08:48:56','2026-12-16 08:48:56');
 /*!40000 ALTER TABLE `inventory_request_items` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `inventory_requests`;
@@ -225,6 +225,8 @@ CREATE TABLE `inventory_requests` (
   `controller_remarks` text DEFAULT NULL,
   `reviewed_by` bigint(20) unsigned DEFAULT NULL,
   `reviewed_at` timestamp NULL DEFAULT NULL,
+  `received_by` bigint(20) unsigned DEFAULT NULL,
+  `received_at` timestamp NULL DEFAULT NULL,
   `resubmitted_from_id` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -233,6 +235,8 @@ CREATE TABLE `inventory_requests` (
   KEY `inventory_requests_requested_by_foreign` (`requested_by`),
   KEY `inventory_requests_reviewed_by_foreign` (`reviewed_by`),
   KEY `inventory_requests_resubmitted_from_id_index` (`resubmitted_from_id`),
+  KEY `inventory_requests_received_by_foreign` (`received_by`),
+  CONSTRAINT `inventory_requests_received_by_foreign` FOREIGN KEY (`received_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `inventory_requests_requested_by_foreign` FOREIGN KEY (`requested_by`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `inventory_requests_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -240,11 +244,11 @@ CREATE TABLE `inventory_requests` (
 
 LOCK TABLES `inventory_requests` WRITE;
 /*!40000 ALTER TABLE `inventory_requests` DISABLE KEYS */;
-INSERT INTO `inventory_requests` VALUES (1,'IR-2026-001',1,'pending',3,24.00,NULL,NULL,NULL,NULL,NULL,NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
-INSERT INTO `inventory_requests` VALUES (2,'IR-2026-002',1,'approved',2,35.00,NULL,NULL,NULL,3,'2026-09-10 04:00:00',NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
-INSERT INTO `inventory_requests` VALUES (3,'IR-2026-003',1,'pending',2,14.00,NULL,NULL,NULL,NULL,NULL,NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
-INSERT INTO `inventory_requests` VALUES (4,'IR-2026-004',1,'rejected',2,50.00,NULL,'Current stock is still above the reorder level.',NULL,3,'2026-09-10 04:00:00',NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
-INSERT INTO `inventory_requests` VALUES (5,'IR-2026-005',1,'approved',3,37.00,NULL,NULL,NULL,3,'2026-09-10 04:00:00',NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
+INSERT INTO `inventory_requests` VALUES (1,'IR-2026-001',1,'pending',3,24.00,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
+INSERT INTO `inventory_requests` VALUES (2,'IR-2026-002',1,'received',2,35.00,NULL,NULL,NULL,3,'2026-09-10 04:00:00',2,'2026-09-11 01:00:00',NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
+INSERT INTO `inventory_requests` VALUES (3,'IR-2026-003',1,'pending',2,14.00,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
+INSERT INTO `inventory_requests` VALUES (4,'IR-2026-004',1,'rejected',2,50.00,NULL,'Current stock is still above the reorder level.',NULL,3,'2026-09-10 04:00:00',NULL,NULL,NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
+INSERT INTO `inventory_requests` VALUES (5,'IR-2026-005',1,'approved',3,37.00,NULL,NULL,NULL,3,'2026-09-10 04:00:00',NULL,NULL,NULL,'2026-09-10 01:00:00','2026-09-10 01:00:00');
 /*!40000 ALTER TABLE `inventory_requests` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `job_batches`;
@@ -297,7 +301,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `migrations` WRITE;
@@ -320,6 +324,7 @@ INSERT INTO `migrations` VALUES (15,'2026_12_16_000001_add_archived_at_to_invent
 INSERT INTO `migrations` VALUES (16,'2026_12_16_000002_create_suppliers_table',1);
 INSERT INTO `migrations` VALUES (17,'2026_12_16_000003_create_branches_table',1);
 INSERT INTO `migrations` VALUES (18,'2026_12_16_000004_add_more_categories',1);
+INSERT INTO `migrations` VALUES (19,'2026_12_17_000001_add_delivery_to_inventory_requests',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `request_status_logs`;
@@ -338,7 +343,7 @@ CREATE TABLE `request_status_logs` (
   KEY `request_status_logs_inventory_request_id_created_at_index` (`inventory_request_id`,`created_at`),
   CONSTRAINT `request_status_logs_inventory_request_id_foreign` FOREIGN KEY (`inventory_request_id`) REFERENCES `inventory_requests` (`id`) ON DELETE CASCADE,
   CONSTRAINT `request_status_logs_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `request_status_logs` WRITE;
@@ -346,11 +351,12 @@ LOCK TABLES `request_status_logs` WRITE;
 INSERT INTO `request_status_logs` VALUES (1,1,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
 INSERT INTO `request_status_logs` VALUES (2,2,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
 INSERT INTO `request_status_logs` VALUES (3,2,'pending','approved',3,NULL,'2026-09-10 04:00:00');
-INSERT INTO `request_status_logs` VALUES (4,3,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
-INSERT INTO `request_status_logs` VALUES (5,4,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
-INSERT INTO `request_status_logs` VALUES (6,4,'pending','rejected',3,'Current stock is still above the reorder level.','2026-09-10 04:00:00');
-INSERT INTO `request_status_logs` VALUES (7,5,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
-INSERT INTO `request_status_logs` VALUES (8,5,'pending','approved',3,NULL,'2026-09-10 04:00:00');
+INSERT INTO `request_status_logs` VALUES (4,2,'approved','received',2,NULL,'2026-09-11 01:00:00');
+INSERT INTO `request_status_logs` VALUES (5,3,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
+INSERT INTO `request_status_logs` VALUES (6,4,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
+INSERT INTO `request_status_logs` VALUES (7,4,'pending','rejected',3,'Current stock is still above the reorder level.','2026-09-10 04:00:00');
+INSERT INTO `request_status_logs` VALUES (8,5,NULL,'pending',1,NULL,'2026-09-10 01:00:00');
+INSERT INTO `request_status_logs` VALUES (9,5,'pending','approved',3,NULL,'2026-09-10 04:00:00');
 /*!40000 ALTER TABLE `request_status_logs` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `sessions`;
@@ -399,12 +405,12 @@ CREATE TABLE `stock_transactions` (
 
 LOCK TABLES `stock_transactions` WRITE;
 /*!40000 ALTER TABLE `stock_transactions` DISABLE KEYS */;
-INSERT INTO `stock_transactions` VALUES (1,1,3,NULL,'request_approval',25.00,52.00,'Approved IR-2026-002','2026-11-23 02:30:00','2026-11-23 02:30:00');
-INSERT INTO `stock_transactions` VALUES (2,4,3,NULL,'request_approval',10.00,95.00,'Approved IR-2026-002','2026-11-23 02:30:00','2026-11-23 02:30:00');
-INSERT INTO `stock_transactions` VALUES (3,8,2,1,'stock_in',12.00,48.00,'Supplier delivery','2026-12-10 02:30:00','2026-12-15 10:45:24');
-INSERT INTO `stock_transactions` VALUES (4,2,2,NULL,'stock_out',4.00,210.00,'Lunch service','2026-12-12 02:30:00','2026-12-12 02:30:00');
-INSERT INTO `stock_transactions` VALUES (5,6,2,NULL,'stock_out',2.00,90.00,'Salad bar','2026-12-13 02:30:00','2026-12-13 02:30:00');
-INSERT INTO `stock_transactions` VALUES (6,7,2,NULL,'stock_out',3.00,180.00,'Spoilage','2026-12-14 02:30:00','2026-12-14 02:30:00');
+INSERT INTO `stock_transactions` VALUES (1,1,2,NULL,'request_approval',25.00,52.00,'Received IR-2026-002','2026-11-24 02:30:00','2026-11-24 02:30:00');
+INSERT INTO `stock_transactions` VALUES (2,4,2,NULL,'request_approval',10.00,95.00,'Received IR-2026-002','2026-11-24 02:30:00','2026-11-24 02:30:00');
+INSERT INTO `stock_transactions` VALUES (3,8,2,1,'stock_in',12.00,48.00,'Supplier delivery','2026-12-11 02:30:00','2026-12-16 08:48:56');
+INSERT INTO `stock_transactions` VALUES (4,2,2,NULL,'stock_out',4.00,210.00,'Lunch service','2026-12-13 02:30:00','2026-12-13 02:30:00');
+INSERT INTO `stock_transactions` VALUES (5,6,2,NULL,'stock_out',2.00,90.00,'Salad bar','2026-12-14 02:30:00','2026-12-14 02:30:00');
+INSERT INTO `stock_transactions` VALUES (6,7,2,NULL,'stock_out',3.00,180.00,'Spoilage','2026-12-15 02:30:00','2026-12-15 02:30:00');
 /*!40000 ALTER TABLE `stock_transactions` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `suppliers`;
@@ -428,9 +434,9 @@ CREATE TABLE `suppliers` (
 
 LOCK TABLES `suppliers` WRITE;
 /*!40000 ALTER TABLE `suppliers` DISABLE KEYS */;
-INSERT INTO `suppliers` VALUES (1,'Sample Dry Goods Supplier','Sample Contact','0900 000 0000',NULL,'Davao City',NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `suppliers` VALUES (2,'Sample Meat Supplier','Sample Contact','0900 000 0000',NULL,'Davao City',NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `suppliers` VALUES (3,'Sample Produce Supplier','Sample Contact','0900 000 0000',NULL,'Davao City',NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
+INSERT INTO `suppliers` VALUES (1,'Sample Dry Goods Supplier','Sample Contact','0900 000 0000',NULL,'Davao City',NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `suppliers` VALUES (2,'Sample Meat Supplier','Sample Contact','0900 000 0000',NULL,'Davao City',NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
+INSERT INTO `suppliers` VALUES (3,'Sample Produce Supplier','Sample Contact','0900 000 0000',NULL,'Davao City',NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
 /*!40000 ALTER TABLE `suppliers` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `user_notifications`;
@@ -481,9 +487,9 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Erica','supervisor',NULL,'$2y$12$yzuXnODwPXjQhb9DKg79AuVURHrCrYKMIunCWBnYNyeScKif9A06K','supervisor',NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `users` VALUES (2,'RJ','staff',NULL,'$2y$12$K4wYJ8O6sja1Nxj4tCHQr.n7IC8HoCJpSzb1R1x6msY9R.c4hUf/K','staff',NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
-INSERT INTO `users` VALUES (3,'Grace','controller',NULL,'$2y$12$uu5x7uUqpJHcS2prv/GSv.vmjKtdd4IsbXdqrgp2sSW0YWfeqsB3W','controller',NULL,'2026-12-15 10:45:24','2026-12-15 10:45:24');
+INSERT INTO `users` VALUES (1,'Erica','supervisor',NULL,'$2y$12$xNd8vkf1A58j.QL5GKMade2TtC2wMr.lu8n3yWWlgXljZGUliNhv6','supervisor',NULL,'2026-12-16 08:48:55','2026-12-16 08:48:55');
+INSERT INTO `users` VALUES (2,'RJ','staff',NULL,'$2y$12$ZxxEW4D3HR7sA108G.xIvO1lwpOgtVnGkGWEDd.9C3bu32OTTarBy','staff',NULL,'2026-12-16 08:48:55','2026-12-16 08:48:55');
+INSERT INTO `users` VALUES (3,'Grace','controller',NULL,'$2y$12$pW4ipulVdpeLgF5F3WjTyOoKn3.jfEMqeZ6xFjMtL74Xfvd3D3H96','controller',NULL,'2026-12-16 08:48:56','2026-12-16 08:48:56');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

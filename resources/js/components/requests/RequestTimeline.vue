@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { shortDateTime } from '@/lib/format';
 import type { TimelineEntry } from '@/types';
-import { CheckCircle2, Send, XCircle } from 'lucide-vue-next';
+import { CheckCircle2, PackageCheck, Send, XCircle } from 'lucide-vue-next';
 
 defineProps<{ entries: TimelineEntry[] }>();
 
 function describe(e: TimelineEntry) {
     if (e.to === 'pending') return { label: 'Submitted for approval', icon: Send, tone: 'bg-sky-100 text-sky-800' };
-    if (e.to === 'approved') return { label: e.from === 'rejected' ? 'Approved (rejection reversed)' : 'Approved', icon: CheckCircle2, tone: 'bg-emerald-100 text-emerald-800' };
+    if (e.to === 'approved') return { label: e.from === 'rejected' ? 'Approved for delivery (rejection reversed)' : 'Approved for delivery', icon: CheckCircle2, tone: 'bg-sky-100 text-sky-800' };
+    if (e.to === 'received') return { label: 'Received, stock added', icon: PackageCheck, tone: 'bg-emerald-100 text-emerald-800' };
     return { label: 'Rejected', icon: XCircle, tone: 'bg-red-100 text-red-800' };
 }
 </script>

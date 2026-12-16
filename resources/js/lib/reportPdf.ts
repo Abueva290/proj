@@ -33,7 +33,8 @@ const LINE: Rgb = [203, 213, 225];
 const STRIPE: Rgb = [246, 249, 247];
 const STATUS: Record<string, Rgb> = {
     'in stock': [6, 95, 70],
-    approved: [6, 95, 70],
+    'for delivery': [7, 89, 133],
+    received: [6, 95, 70],
     'low stock': [146, 64, 14],
     pending: [146, 64, 14],
     'out of stock': [153, 27, 27],

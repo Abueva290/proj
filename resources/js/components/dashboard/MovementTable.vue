@@ -10,7 +10,7 @@ defineProps<{ rows: StockMovement[] }>();
 </script>
 
 <template>
-    <TableCard title="Recent Inventory Movement" subtitle="Latest stock in, stock out and approved restocks across all branches">
+    <TableCard title="Recent Inventory Movement" subtitle="Latest stock in, stock out and request deliveries across all branches">
         <table v-if="rows.length" class="data-table">
             <caption class="sr-only">Recent inventory movement</caption>
             <thead>
@@ -34,6 +34,6 @@ defineProps<{ rows: StockMovement[] }>();
                 </tr>
             </tbody>
         </table>
-        <EmptyState v-else title="No movement recorded yet" text="Stock in, stock out and approvals will be logged here." :icon="ArrowRightLeft" />
+        <EmptyState v-else title="No movement recorded yet" text="Stock in, stock out and received requests will be logged here." :icon="ArrowRightLeft" />
     </TableCard>
 </template>

@@ -127,7 +127,7 @@ class NotificationTest extends TestCase
         $request = $this->submit();
         Mail::fake();
 
-        StockTransaction::creating(fn () => throw new \RuntimeException('database failure'));
+        RequestStatusLog::creating(fn () => throw new \RuntimeException('database failure'));
 
         try {
             $this->withoutExceptionHandling()->actingAs($this->controller)->post("/approval/{$request->id}/approve");
@@ -282,9 +282,10 @@ class NotificationTest extends TestCase
         $this->actingAs($this->controller)->post("/approval/{$request->id}/approve")->assertSessionHasNoErrors();
 
         $this->assertSame('approved', $request->fresh()->status);
+        $this->actingAs($this->staff)->post("/deliveries/{$request->id}/receive")->assertSessionHasNoErrors();
         $this->assertEquals($before + 12, InventoryItem::where('name', 'Jasmine Rice')->first()->qty_on_hand);
         Mail::assertSent(RequestStatusMail::class, fn ($m) => $m->event === UserNotification::APPROVED && $m->hasTo('erica@example.com'));
-        $this->assertSame(['pending', 'rejected', 'approved'], $request->statusLogs()->pluck('to_status')->all());
+        $this->assertSame(['pending', 'rejected', 'approved', 'received'], $request->statusLogs()->pluck('to_status')->all());
     }
 
     public function test_approval_search_filters_by_code_and_requester()

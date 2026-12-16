@@ -43,10 +43,10 @@ class SendRequestEmail implements ShouldQueue
             return;
         }
 
-        if ($this->mailIsUnconfigured()) {
+        if ($problem = $this->configurationProblem()) {
             $log->update([
                 'status' => EmailLog::FAILED,
-                'last_error' => 'Gmail SMTP is not configured. Set MAIL_USERNAME and MAIL_PASSWORD in .env, then run: php artisan lemongrass:retry-emails',
+                'last_error' => $problem,
             ]);
 
             return;
@@ -74,15 +74,20 @@ class SendRequestEmail implements ShouldQueue
             ->update(['status' => EmailLog::FAILED, 'last_error' => $this->sanitize($e->getMessage())]);
     }
 
-    private function mailIsUnconfigured(): bool
+    private function configurationProblem(): ?string
     {
-        return config('mail.default') === 'smtp'
-            && (blank(config('mail.mailers.smtp.username')) || blank(config('mail.mailers.smtp.password')));
+        $smtp = config('mail.mailers.smtp');
+
+        return match (true) {
+            config('mail.default') === 'smtp' && (blank($smtp['username']) || blank($smtp['password'])) => 'Gmail SMTP is not configured. Set MAIL_USERNAME and MAIL_PASSWORD in .env, then run: php artisan lemongrass:retry-emails',
+            config('mail.default') === 'brevo' && (blank(config('services.brevo.key')) || blank(config('mail.from.address'))) => 'Brevo is not configured. Set BREVO_API_KEY and MAIL_FROM_ADDRESS in the environment settings.',
+            default => null,
+        };
     }
 
     public static function sanitize(string $message): string
     {
-        foreach ([config('mail.mailers.smtp.password'), config('mail.mailers.smtp.username')] as $secret) {
+        foreach ([config('mail.mailers.smtp.password'), config('mail.mailers.smtp.username'), config('services.brevo.key')] as $secret) {
             if (filled($secret)) {
                 $message = str_replace($secret, '***', $message);
             }

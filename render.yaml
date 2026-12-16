@@ -39,6 +39,12 @@ services:
       - key: QUEUE_CONNECTION
         value: sync # free plans have no background worker
       - key: MAIL_MAILER
-        value: smtp # left without a username: free plans block email ports, so only bell notifications work
+        value: brevo # free plans block SMTP, so email goes through Brevo over HTTPS
+      - key: MAIL_FROM_NAME
+        value: Lemongrass Buffet
+      - key: MAIL_FROM_ADDRESS
+        sync: false # the sender address verified in Brevo
+      - key: BREVO_API_KEY
+        sync: false # an API key created in Brevo
       - key: SEED_PASSWORD
         sync: false # Render asks for this: the password of the three starting accounts

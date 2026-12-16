@@ -25,7 +25,7 @@
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
 <tr><td align="center" style="background:#fefcf0;padding:24px 24px 16px;border-bottom:4px solid #166534;">
-<img src="{{ $message->embed($logo) }}" width="120" height="120" alt="Lemongrass Buffet" style="display:block;border:0;border-radius:60px;">
+<img src="{{ config('mail.default') === 'brevo' ? asset('images/lemongrass-logo-email.jpg') : $message->embed($logo) }}" width="120" height="120" alt="Lemongrass Buffet" style="display:block;border:0;border-radius:60px;">
 </td></tr>
 <tr><td style="padding:28px 28px 8px;">
 <p style="margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#475569;font-weight:bold;">{{ $request->request_code }}</p>

@@ -70,7 +70,16 @@ The repository has a `render.yaml` Blueprint and a `Dockerfile`.
 2. When asked for `SEED_PASSWORD`, type a private password (8 or more characters). The accounts `supervisor`, `staff` and `controller` start with it instead of `password`.
 3. Click **Apply** and wait for the first deploy.
 
-Free plan limits: the app sleeps after 15 minutes without visitors, the free Postgres database expires 30 days after it is created, and email cannot be sent (bell notifications still work).
+Free plan limits: the app sleeps after 15 minutes without visitors, the free Postgres database expires 30 days after it is created, and SMTP is blocked, so email is sent through Brevo instead of Gmail.
+
+### Email on Render (Brevo)
+
+1. Create a free account at https://www.brevo.com, add your Gmail address as a **sender**, and confirm it.
+2. In Brevo create an **API key**.
+3. In Render open the web service, then **Environment**, and add `BREVO_API_KEY` (the key) and `MAIL_FROM_ADDRESS` (the confirmed sender). `MAIL_MAILER` must be `brevo`.
+4. Submit a request. The result appears on **My Account** under **Recent emails sent to you**.
+
+Never commit the API key. Without it, bell notifications still work.
 
 ## Email and in-system notifications
 

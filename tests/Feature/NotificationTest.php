@@ -14,6 +14,7 @@ use App\Models\UserNotification;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -485,6 +486,36 @@ class NotificationTest extends TestCase
             ->expectsOutputToContain('config:clear')
             ->doesntExpectOutputToContain('abcdsecretpass')
             ->assertFailed();
+    }
+
+    public function test_brevo_sends_over_https_and_reports_why_it_failed()
+    {
+        Mail::swap(new \Illuminate\Mail\MailManager($this->app));
+        (new \App\Providers\AppServiceProvider($this->app))->boot();
+        config(['queue.default' => 'sync', 'mail.default' => 'brevo', 'services.brevo.key' => 'xkeysib-secret', 'mail.from.address' => 'lemongrass@gmail.com']);
+        Http::preventStrayRequests();
+        Http::fakeSequence()->push(['messageId' => '1'], 201)->push(['message' => 'Sender is not valid'], 400);
+
+        $this->submit();
+        $log = EmailLog::latest('id')->first();
+        $this->assertSame(['sent', null], [$log->status, $log->last_error]);
+        Http::assertSent(fn ($r) => $r->url() === 'https://api.brevo.com/v3/smtp/email'
+            && $r->hasHeader('api-key', 'xkeysib-secret')
+            && $r['sender']['email'] === 'lemongrass@gmail.com'
+            && $r['to'][0]['email'] === 'grace@example.com'
+            && str_contains($r['subject'], 'New request')
+            && str_contains($r['htmlContent'], '/images/lemongrass-logo-email.jpg')
+            && ! str_contains($r['htmlContent'], 'cid:')
+            && filled($r['textContent']));
+
+        $this->submit();
+        $log = EmailLog::latest('id')->first();
+        $this->assertSame('failed', $log->status);
+        $this->assertStringContainsString('Sender is not valid', $log->last_error);
+
+        config(['services.brevo.key' => null]);
+        $this->submit();
+        $this->assertStringContainsString('Brevo is not configured', EmailLog::latest('id')->first()->last_error);
     }
 
     public function test_logo_files_exist()
